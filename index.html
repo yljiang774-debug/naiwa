@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>跨年之约-奶蛙版</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+<style>
+:root{
+  --rose:#ff5c93; --rose-l:#ff9dc0;
+  --gold:#ffd9a8; --gold-d:#f2b872;
+  --ink:#fff4f8; --muted:rgba(255,226,236,.74);
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0414;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center}
+#phone{position:relative;width:100vw;height:100vh;overflow:hidden;background:#150722}
+canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 92% at 50% 46%,rgba(10,3,18,0) 42%,rgba(6,2,12,.68) 100%)}
+
+/* ===== 场景通用 ===== */
+.scene{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5% 6%}
+.scene.on{display:flex;animation:sceneIn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sceneIn{from{opacity:0;transform:translateY(20px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+.grad{background:linear-gradient(100deg,#ffffff 0%,#ffe4ef 20%,#ffb3cf 42%,#ffe2c2 62%,#ffd0e2 80%,#ffffff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+@keyframes beat{0%,100%{transform:scale(1)}18%{transform:scale(1.14)}36%{transform:scale(1)}54%{transform:scale(1.08)}72%{transform:scale(1)}}
+#sadNw{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .38s ease;background:rgba(9,2,16,.63)}
+#sadNw.on{opacity:1;pointer-events:auto;cursor:pointer}
+.sad-in{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vh,12px);transform:translateY(16px) scale(.84);transition:transform .58s cubic-bezier(.2,1.45,.4,1)}
+#sadNw.on .sad-in{transform:none}
+.sad-in img{width:clamp(188px,26vw,300px);height:auto;display:block;filter:drop-shadow(0 20px 36px rgba(8,2,14,.62)) drop-shadow(0 0 28px rgba(255,120,165,.34));animation:sadBob 2.6s ease-in-out infinite}
+.sad-tx{font-family:var(--serif);font-size:clamp(13px,1.2vw,17px);letter-spacing:.14em;color:#ffe2ed;text-shadow:0 2px 14px rgba(16,3,26,.85);white-space:nowrap;padding:7px 20px;border-radius:999px;background:rgba(14,4,22,.62);border:1px solid rgba(255,205,228,.24);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+@keyframes sadBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ===== 场景1 ===== */
+.orn{display:flex;align-items:center;gap:18px;font-family:var(--serif);font-size:clamp(12px,1.05vw,15px);letter-spacing:.44em;text-indent:.44em;color:var(--gold);opacity:.9;margin-bottom:clamp(8px,1.4vh,20px)}
+.orn::before,.orn::after{content:"";width:clamp(44px,7vw,96px);height:1px;background:linear-gradient(90deg,rgba(255,217,168,0),rgba(255,217,168,.85))}
+.orn::after{transform:scaleX(-1)}
+.heartwrap{position:relative;width:clamp(118px,min(15vw,21vh),196px);height:clamp(118px,min(15vw,21vh),196px);margin-bottom:clamp(4px,1.2vh,16px);display:grid;place-items:center}
+.heartwrap::before,.heartwrap::after{content:"";position:absolute;inset:2%;border-radius:50%;border:1px solid rgba(255,160,198,.4);animation:ripple 3.4s ease-out infinite}
+.heartwrap::after{animation-delay:1.7s}
+@keyframes ripple{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.42);opacity:0}}
+.bigheart{position:relative;width:100%;height:100%;display:grid;place-items:center;animation:cuddle 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 26px rgba(255,80,140,.5)) drop-shadow(0 0 46px rgba(255,120,170,.42))}
+.bigheart img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;animation:nwBreath 2.8s ease-in-out infinite}
+/* 奶家族谱捧爱心全员：在背景里随机漂浮（画在 #bg 画布上，不占布局）；另有两组分别站在奶蛙捧心的左右两侧 */
+.bigheart img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;animation:nwBreath 2.8s ease-in-out infinite}
+.hero-flank{position:absolute;top:37%;width:clamp(104px,10.5vw,156px);height:auto;display:block;z-index:2;pointer-events:none;user-select:none;filter:drop-shadow(0 10px 20px rgba(40,6,30,.5)) drop-shadow(0 0 18px rgba(255,120,170,.26))}
+.hero-flank.l{right:calc(100% + clamp(-4px,.7vw,14px));animation:flankL 4.8s ease-in-out infinite}
+.hero-flank.r{left:calc(100% + clamp(-4px,.7vw,14px));animation:flankR 4.8s ease-in-out infinite}
+@keyframes flankL{0%,100%{transform:translateY(-50%) rotate(-2deg)}50%{transform:translateY(calc(-50% - 7px)) rotate(-.6deg)}}
+@keyframes flankR{0%,100%{transform:translateY(-50%) rotate(2deg)}50%{transform:translateY(calc(-50% - 7px)) rotate(.6deg)}}
+#s1{padding-bottom:0}
+@keyframes cuddle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.03)}}
+@keyframes nwBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.q1{font-family:var(--serif);font-weight:900;font-size:clamp(32px,4.4vw,60px);line-height:1.38;letter-spacing:.09em;text-indent:.09em;filter:drop-shadow(0 4px 28px rgba(255,84,146,.5)) drop-shadow(0 0 70px rgba(255,120,170,.28))}
+.sub{margin-top:clamp(8px,1.2vh,15px);font-family:var(--serif);font-size:clamp(13px,1.3vw,19px);letter-spacing:.36em;text-indent:.36em;color:var(--muted)}
+
+/* 倒计时 */
+.count{margin-top:clamp(10px,1.7vh,22px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-family:var(--serif);color:var(--gold)}
+.count .lb{font-size:clamp(11px,.95vw,14px);letter-spacing:.26em;text-indent:.26em;opacity:.88;margin-right:4px}
+.count .unit{display:flex;align-items:baseline;gap:3px}
+.count b{font-family:"Bahnschrift","DIN Alternate","Segoe UI",var(--serif);font-weight:700;font-size:clamp(17px,1.75vw,26px);min-width:2em;padding:4px 7px;border-radius:11px;text-align:center;color:#fff;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,rgba(255,244,248,.13),rgba(255,244,248,.05));border:1px solid rgba(246,214,168,.36);box-shadow:0 6px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -8px 14px rgba(255,120,160,.08);backdrop-filter:blur(8px)}
+.count i{font-style:normal;font-size:clamp(11px,.95vw,14px);opacity:.78;margin:0 5px 0 2px;letter-spacing:.1em}
+.count .done{font-family:var(--serif);font-size:clamp(15px,1.5vw,21px);letter-spacing:.28em;text-indent:.28em;color:#fff;text-shadow:0 0 24px rgba(255,120,170,.8)}
+
+/* 按钮 */
+.btn{position:relative;overflow:hidden;margin-top:clamp(16px,2.8vh,34px);padding:14px 60px;border:0;border-radius:999px;font-family:var(--serif);font-size:clamp(17px,1.65vw,23px);font-weight:700;letter-spacing:.32em;text-indent:.32em;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff9cc2 0%,#ff528f 46%,#de1e6a 100%);box-shadow:0 12px 36px rgba(240,50,124,.52),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.18);animation:breathe 2.6s ease-in-out infinite;transition:transform .18s,box-shadow .18s}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:38%;height:100%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));transform:skewX(-22deg);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}88%,100%{left:135%}}
+@keyframes breathe{0%,100%{box-shadow:0 12px 36px rgba(240,50,124,.5),inset 0 1px 0 rgba(255,255,255,.55),0 0 0 0 rgba(255,110,165,.4)}50%{box-shadow:0 14px 42px rgba(240,50,124,.62),inset 0 1px 0 rgba(255,255,255,.55),0 0 0 16px rgba(255,110,165,0)}}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn:active{transform:scale(.95)}
+.no{position:relative;left:0;top:0;margin-top:12px;padding:10px 30px;border-radius:999px;font-family:var(--serif);font-size:clamp(12px,1vw,14px);letter-spacing:.16em;color:#fff;cursor:pointer;background:linear-gradient(135deg,rgba(255,160,200,.46),rgba(255,105,165,.42));border:1.5px solid rgba(255,224,236,.95);box-shadow:0 6px 24px rgba(255,90,150,.42),inset 0 1px 0 rgba(255,255,255,.38);backdrop-filter:blur(4px);transition:left .38s cubic-bezier(.2,1.5,.4,1),top .38s cubic-bezier(.2,1.5,.4,1),color .2s,background .2s;white-space:nowrap}
+.no:hover{color:#fff;background:rgba(255,165,205,.42);border-color:#ffe6f0}
+.no:hover{color:#fff}
+
+/* ===== 场景2 ===== */
+.q2{font-family:var(--serif);font-weight:900;font-size:clamp(26px,3.3vw,48px);line-height:1.5;letter-spacing:.09em;text-indent:.09em;filter:drop-shadow(0 4px 24px rgba(255,84,146,.45))}
+.s2tip{margin-top:clamp(6px,1.2vh,12px);font-family:var(--serif);font-size:clamp(12px,1.1vw,16px);letter-spacing:.34em;text-indent:.34em;color:var(--gold);opacity:.9}
+#hearts{position:relative;width:min(92vw,980px);height:min(56vh,540px);margin-top:clamp(6px,1.8vh,24px)}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(128px,14vw,180px);height:clamp(128px,14vw,180px);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.core .halo{position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(255,110,165,.42) 0%,rgba(255,110,165,.14) 42%,rgba(255,110,165,0) 70%);animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.1);opacity:1}}
+.core svg{position:relative;width:34%;display:block;filter:drop-shadow(0 0 12px rgba(255,96,156,.85));animation:beat 1.6s ease-in-out infinite}
+.core .core-year{position:relative;margin-top:8px;font-family:var(--serif);font-weight:700;font-size:clamp(12px,1.05vw,15px);letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+.hb{position:absolute;width:clamp(90px,10.5vw,132px);height:clamp(90px,10.5vw,132px);border:0;background:none;cursor:pointer;transform:translate(-50%,-50%) scale(0);opacity:0;animation:pop .68s cubic-bezier(.2,1.6,.4,1) forwards;filter:drop-shadow(0 10px 22px rgba(214,27,100,.55));transition:filter .22s}
+.hb .ic{position:relative;width:100%;height:100%;display:block;transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
+.hb .in{position:relative;display:block;width:100%;height:100%;animation:floaty 4.8s ease-in-out infinite}
+.hb:nth-child(odd) .in{animation-duration:5.6s;animation-delay:-1.6s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.hb svg{width:100%;height:100%;display:block}
+.hb .lb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 12px 5px;color:#fff;font-family:var(--serif);font-weight:700;font-size:clamp(12px,1.05vw,17px);letter-spacing:.06em;line-height:1.2;text-shadow:0 1px 6px rgba(150,12,66,.65)}
+.hb:hover{filter:drop-shadow(0 14px 32px rgba(255,100,160,.9)) brightness(1.08)}
+.hb:hover .ic{transform:scale(1.13)}
+.hb:active .ic{transform:scale(.94)}
+
+/* ===== 弹窗 ===== */
+#modal{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(10,3,18,.66);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);padding:5%}
+#modal.on{display:flex}
+.card{position:relative;width:min(86vw,410px);padding:46px 32px 36px;border-radius:26px;text-align:center;background:linear-gradient(165deg,rgba(74,22,58,.97),rgba(28,8,34,.99));border:1px solid rgba(255,205,225,.36);box-shadow:0 34px 90px rgba(0,0,0,.66),0 0 80px rgba(255,80,150,.28),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -30px 60px rgba(255,90,150,.08);animation:cardin .62s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cardin{from{transform:translateY(34px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;background:linear-gradient(140deg,rgba(255,217,168,.85),rgba(255,120,170,.15) 42%,rgba(255,217,168,.1) 62%,rgba(255,160,200,.75));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+.card .eh{width:64px;height:64px;margin:0 auto 18px;filter:drop-shadow(0 0 14px rgba(255,90,150,.8));animation:beat 1.6s ease-in-out infinite}
+.card .eh svg{width:100%;height:100%;display:block}
+.card h3{font-family:var(--serif);font-weight:900;font-size:clamp(23px,2.3vw,32px);letter-spacing:.1em;text-indent:.1em;margin-bottom:14px;filter:drop-shadow(0 2px 14px rgba(255,90,150,.45))}
+.card p{font-family:var(--serif);font-size:clamp(13px,1.15vw,16px);line-height:1.9;letter-spacing:.08em;color:#ffd0e3}
+.card .pick{display:inline-block;padding:2px 14px;margin:0 4px;border-radius:20px;background:linear-gradient(135deg,#ff8fb8,#f0327c);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 14px rgba(240,50,124,.45)}
+.card .quote{margin-top:16px;font-family:var(--serif);font-size:clamp(11px,.95vw,13px);letter-spacing:.14em;color:rgba(255,217,168,.88)}
+.card .btn{margin-top:26px;width:100%;padding:16px 0}
+
+/* ===== 场景4 惊喜 ===== */
+#s4{padding:0}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.fin{position:relative;z-index:2;font-family:var(--serif);font-weight:900;font-size:clamp(34px,4.7vw,66px);line-height:1.5;letter-spacing:.08em;text-indent:.08em;filter:drop-shadow(0 4px 30px rgba(255,60,120,.6)) drop-shadow(0 0 70px rgba(255,140,180,.3));animation:finIn 1.3s cubic-bezier(.2,.9,.2,1) both}
+@keyframes finIn{from{opacity:0;transform:translateY(28px) scale(.94);filter:blur(10px) drop-shadow(0 4px 30px rgba(255,60,120,.6))}to{opacity:1;transform:none;filter:blur(0) drop-shadow(0 4px 30px rgba(255,60,120,.6)) drop-shadow(0 0 70px rgba(255,140,180,.3))}}
+.fin .yr{display:block;font-weight:600;font-size:.32em;letter-spacing:.42em;text-indent:.42em;margin-top:16px;color:var(--gold);filter:none}
+.s4tip{position:relative;z-index:2;margin-top:clamp(24px,4vh,42px);font-family:var(--serif);font-size:clamp(12px,1.1vw,16px);letter-spacing:.3em;text-indent:.3em;color:rgba(255,236,243,.86)}
+.ghost{position:relative;z-index:2;margin-top:clamp(20px,3vh,32px);padding:10px 30px;border-radius:999px;border:1px solid rgba(255,217,168,.45);background:rgba(255,217,168,.06);color:var(--gold);font-family:var(--serif);font-size:clamp(12px,1vw,14px);letter-spacing:.24em;text-indent:.24em;cursor:pointer;backdrop-filter:blur(4px);transition:background .2s,transform .2s}
+.ghost:hover{background:rgba(255,217,168,.16);transform:translateY(-1px)}
+.ghost:active{transform:scale(.96)}
+
+/* ===== 奶蛙抽象彩蛋 ===== */
+#phone.nw-shake{animation:nwShake .55s ease-in-out}
+@keyframes nwShake{0%,100%{transform:none}15%{transform:translate(-7px,3px) rotate(-.5deg)}30%{transform:translate(7px,-3px) rotate(.5deg)}45%{transform:translate(-5px,-2px) rotate(-.3deg)}60%{transform:translate(5px,2px)}75%{transform:translate(-3px,1px)}}
+#nwChaos{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.nw-rain{position:absolute;top:-160px;will-change:transform;animation-name:nwFall;animation-timing-function:linear;animation-fill-mode:forwards;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+@keyframes nwFall{0%{transform:translate3d(0,-160px,0) rotate(0deg)}25%{transform:translate3d(28px,26vh,0) rotate(110deg)}50%{transform:translate3d(-20px,54vh,0) rotate(200deg)}75%{transform:translate3d(22px,80vh,0) rotate(300deg)}100%{transform:translate3d(0,115vh,0) rotate(400deg)}}
+.nw-peek{position:absolute;opacity:0;transform-origin:50% 100%;animation:nwPeek 2.8s cubic-bezier(.2,1.4,.4,1) forwards;filter:drop-shadow(0 6px 16px rgba(0,0,0,.45))}
+@keyframes nwPeek{0%{opacity:0;transform:translateY(55%) scale(.6) rotate(var(--r,0deg))}12%{opacity:1;transform:translateY(0) scale(1.06) rotate(var(--r,0deg))}78%{opacity:1;transform:translateY(0) scale(1) rotate(var(--r,0deg))}100%{opacity:0;transform:translateY(45%) scale(.8) rotate(var(--r,0deg))}}
+.nw-lol{position:absolute;font-family:var(--serif);font-weight:900;color:#ffe08a;text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 18px rgba(255,180,60,.6);animation:nwLol 2.4s ease-out forwards;white-space:nowrap}
+@keyframes nwLol{0%{opacity:0;transform:translateY(12px) scale(.6) rotate(-4deg)}20%{opacity:1;transform:translateY(0) scale(1.12) rotate(2deg)}100%{opacity:0;transform:translateY(-76px) scale(1.35) rotate(-7deg)}}
+.nw-pendant{position:absolute;right:clamp(14px,2.2vw,30px);bottom:clamp(12px,2.2vh,26px);z-index:8;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;padding:0;user-select:none;transition:right .9s cubic-bezier(.2,1.2,.4,1),bottom .9s cubic-bezier(.2,1.2,.4,1)}
+.nw-pendant .nw-avatar{position:relative;width:clamp(58px,5vw,78px);height:clamp(76px,6.6vw,104px);filter:drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(255,190,60,.35));animation:nwBob 3.2s ease-in-out infinite;transform-origin:50% 100%;display:block}
+.nw-pendant .nw-avatar img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.nw-pendant .nw-tag{font-family:var(--serif);font-size:clamp(9px,.72vw,11px);letter-spacing:.14em;padding:3px 10px 3px 12px;border-radius:999px;color:#ffe3a3;background:rgba(40,18,14,.62);border:1px solid rgba(255,205,110,.4);backdrop-filter:blur(4px);white-space:nowrap;transition:.2s}
+#phone.nw-on .nw-pendant .nw-tag{color:#2a1400;background:linear-gradient(135deg,#ffe08a,#ffb62e);border-color:#fff0c0;font-weight:700}
+#phone.nw-on .nw-pendant .nw-avatar{animation:nwLaugh .32s ease-in-out infinite}
+@keyframes nwBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2.5deg)}}
+@keyframes nwLaugh{0%,100%{transform:rotate(-5deg) translateY(0) scale(1)}25%{transform:rotate(4deg) translateY(-3px) scale(1.04)}50%{transform:rotate(-4deg) translateY(1px) scale(.98)}75%{transform:rotate(5deg) translateY(-2px) scale(1.03)}}
+.nw-bubble{position:absolute;right:clamp(84px,8vw,104px);bottom:clamp(52px,7vh,88px);z-index:9;display:flex;align-items:center;gap:8px;max-width:min(48vw,300px);padding:8px 14px 8px 8px;border-radius:16px 16px 4px 16px;background:linear-gradient(160deg,#fff8e6,#ffe9b8);color:#5a3410;font-family:var(--serif);font-weight:700;font-size:clamp(12px,1vw,15px);letter-spacing:.04em;box-shadow:0 10px 26px rgba(0,0,0,.4);opacity:0;transform:translateY(8px) scale(.9);transform-origin:100% 100%;pointer-events:none;transition:opacity .25s,transform .25s cubic-bezier(.2,1.5,.4,1)}
+.nw-bubble.on{opacity:1;transform:none}
+.nw-bubble .nw-face{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #ffcf5a;background:#ffd95e}
+.nw-bubble .nw-face img{width:100%;height:100%;object-fit:cover;display:block}
+.nw-tease{position:absolute;left:50%;bottom:clamp(16px,3.6vh,40px);z-index:7;transform:translate(-50%,30px);opacity:0;display:flex;align-items:center;gap:10px;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,1.4,.4,1)}
+.nw-tease.on{opacity:1;transform:translate(-50%,0)}
+.nw-tease img{width:clamp(62px,5.2vw,86px);filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}
+.nw-tease .tx{padding:8px 14px;border-radius:14px;background:linear-gradient(160deg,#fff8e6,#ffe9b8);color:#5a3410;font-family:var(--serif);font-weight:700;font-size:clamp(12px,1vw,15px);letter-spacing:.06em;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.nw-toast{position:absolute;left:50%;top:clamp(16px,4vh,42px);z-index:10;transform:translate(-50%,-16px);opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.2,1.4,.4,1);padding:9px 22px;border-radius:999px;background:linear-gradient(135deg,#ffe08a,#ffb62e);color:#3a1c00;font-family:var(--serif);font-weight:700;font-size:clamp(12px,1vw,15px);letter-spacing:.1em;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 26px rgba(255,190,60,.5);pointer-events:none;white-space:nowrap}
+.nw-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 场景2 隐藏款奶蛙爱心 */
+.core-year{position:absolute;left:50%;top:calc(50% + clamp(62px,7.6vw,96px));transform:translate(-50%,-50%);font-family:var(--serif);font-weight:700;font-size:clamp(11px,.95vw,14px);letter-spacing:.3em;text-indent:.3em;color:var(--gold);pointer-events:none;white-space:nowrap;opacity:.9}
+.hb.secret{filter:drop-shadow(0 0 16px rgba(255,200,60,.75)) drop-shadow(0 10px 22px rgba(150,90,0,.5))}
+.hb.secret::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(255,205,90,.34) 0%,rgba(255,205,90,0) 68%);animation:pulse 3.2s ease-in-out infinite;pointer-events:none}
+.hb.secret .lb{color:#5a2c00;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.hb.secret:hover{filter:drop-shadow(0 0 26px rgba(255,210,80,.95)) brightness(1.06)}
+.hb .secret-tag{position:absolute;left:50%;top:-16px;transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#ffe08a,#ffb62e);color:#5a2c00;font-family:var(--serif);font-weight:700;font-size:10px;letter-spacing:.12em;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:3}
+
+/* 场景4 奶蛙模式按钮 & 弹幕 */
+.s4btns{position:relative;z-index:2;margin-top:clamp(20px,3vh,32px);display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.s4btns .ghost{margin-top:0}
+#s4 .fin,#s4 .s4tip,#s4 .s4btns{transition:opacity .75s ease}
+#s4::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%, rgba(12,5,32,.72) 0%, rgba(12,5,32,.46) 48%, rgba(12,5,32,0) 80%);opacity:0;transition:opacity .8s ease}
+#s4.fx-dim::before{opacity:1}
+#s4.fx-dim .fin{animation:none; opacity:0; filter:none}
+#s4.fx-dim .s4tip{opacity:0}
+#s4.fx-dim .s4btns{opacity:0; pointer-events:none}
+
+.fw-bless{position:absolute;left:50%;top:78%;z-index:4;width:92%;transform:translate(-50%,10px);opacity:0;pointer-events:none;text-align:center;font-family:var(--serif);transition:opacity .42s ease,transform .5s cubic-bezier(.2,.9,.2,1)}
+.fw-bless.on{opacity:1;transform:translate(-50%,0)}
+.fw-bless .b1{display:block;font-weight:900;font-size:clamp(21px,2.5vw,36px);letter-spacing:.14em;text-indent:.14em;color:#ffe9bd;background:linear-gradient(100deg,#fff3cf,#ffd98a 35%,#ffb2cf 70%,#fff3cf);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 16px rgba(255,80,140,.55)) drop-shadow(0 0 26px rgba(255,200,120,.5))}
+.fw-bless .b2{display:block;margin-top:8px;font-size:clamp(11px,1.1vw,15px);letter-spacing:.3em;text-indent:.3em;color:rgba(255,232,242,.9);text-shadow:0 2px 14px rgba(255,80,140,.55)}
+.ghost.nw-on{border-color:#ffcf5a;color:#2a1400;background:linear-gradient(135deg,#ffe08a,#ffb62e);font-weight:700}
+#danmaku{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.dm{position:absolute;left:100%;white-space:nowrap;font-family:var(--serif);font-weight:700;color:rgba(255,244,200,.92);text-shadow:0 0 12px rgba(255,180,60,.7),0 2px 6px rgba(0,0,0,.5);animation-name:dmMove;animation-timing-function:linear;animation-fill-mode:forwards;will-change:transform}
+@keyframes dmMove{from{transform:translateX(0)}to{transform:translateX(calc(-100vw - 100%))}}
+
+/* 首屏分层入场 */
+@keyframes riseIn{from{opacity:0;transform:translateY(22px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes heroIn{from{opacity:0;transform:scale(.82) translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+#s1.on .orn{animation:riseIn .9s .05s backwards cubic-bezier(.2,.8,.2,1)}
+#s1.on .heartwrap{animation:heroIn 1.05s .12s backwards cubic-bezier(.2,.85,.2,1)}
+#s1.on .q1{animation:riseIn .95s .26s backwards cubic-bezier(.2,.8,.2,1),sheen 7s 1.3s linear infinite}
+#s1.on .sub{animation:riseIn .85s .42s backwards cubic-bezier(.2,.8,.2,1)}
+#s1.on .count{animation:riseIn .85s .54s backwards cubic-bezier(.2,.8,.2,1)}
+#s1.on #yes{animation:riseIn .85s .66s backwards cubic-bezier(.2,.8,.2,1),breathe 2.6s 1.7s ease-in-out infinite}
+#s1.on #no{animation:riseIn .85s .76s backwards cubic-bezier(.2,.8,.2,1)}
+.btn:focus-visible,.no:focus-visible,.ghost:focus-visible,.hb:focus-visible,.nw-pendant:focus-visible{outline:2px solid rgba(255,225,180,.9);outline-offset:4px}
+
+/* ===== 小屏微调 ===== */
+@media (max-width:720px){
+  .scene{padding:6% 5%}
+  .hb{width:clamp(78px,23vw,108px);height:clamp(78px,23vw,108px)}
+  .hb .lb{font-size:clamp(11px,3.2vw,14px)}
+  .core{width:112px;height:112px}
+  #hearts{width:94vw;height:56vh}
+  .btn{padding:14px 50px}
+  .hero-flank{width:86px;top:35%}
+  .hero-flank.l{right:calc(100% - 4px)}
+  .hero-flank.r{left:calc(100% - 4px)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #s1.on .orn,#s1.on .heartwrap,#s1.on .q1,#s1.on .sub,#s1.on .count,#s1.on #yes,#s1.on #no{opacity:1;animation:none;filter:none;transform:none}
+}
+</style>
+</head>
+<body>
+<!-- 共享渐变定义 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gHeart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0e2"/><stop offset=".42" stop-color="#ff5c93"/><stop offset="1" stop-color="#d81b60"/></linearGradient>
+  <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc2da"/><stop offset=".5" stop-color="#ff6fa8"/><stop offset="1" stop-color="#e0246f"/></linearGradient>
+  <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd6e4"/><stop offset=".5" stop-color="#ff4d8d"/><stop offset="1" stop-color="#c2185b"/></linearGradient>
+  <linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb8d3"/><stop offset=".5" stop-color="#ee5fa4"/><stop offset="1" stop-color="#c93b8a"/></linearGradient>
+  <linearGradient id="gD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd2c4"/><stop offset=".5" stop-color="#ff7d9e"/><stop offset="1" stop-color="#e04a7a"/></linearGradient>
+  <linearGradient id="gE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".5" stop-color="#ff8a7a"/><stop offset="1" stop-color="#e64a6f"/></linearGradient>
+  <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0c9"/><stop offset=".5" stop-color="#ff7597"/><stop offset="1" stop-color="#d93a74"/></linearGradient>
+  <linearGradient id="gN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffc93c"/><stop offset="1" stop-color="#f08a00"/></linearGradient>
+</defs></svg>
+
+<div id="phone">
+  <canvas id="bg"></canvas>
+  <div class="vignette"></div>
+
+  <!-- ===== 场景1 ===== -->
+  <section class="scene on" id="s1">
+    <div class="orn">2026 → 2027</div>
+    <div class="heartwrap">
+      <img class="hero-flank l" src="https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/hero_left.png" alt="奶家族谱左队">
+      <img class="hero-flank r" src="https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/hero_right.png" alt="奶家族谱右队">
+      <div class="bigheart"><img src="https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/naiwa_heart.png" alt="奶蛙捧爱心"></div>
+    </div>
+    <h1 class="q1 grad">你愿意陪我<br>一起跨年吗？</h1>
+    <p class="sub">把这一年最后的温柔，留给我</p>
+    <div class="count" id="countdown"></div>
+    <button class="btn" id="yes" type="button">同 意</button>
+    <button class="no" id="no" type="button">再想想</button>
+    <div class="nw-tease" id="nwTease">
+      <img src="https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/nw_full.png" alt="奶蛙">
+      <span class="tx" id="nwTeaseTx">再想就过分了嗷！</span>
+    </div>
+  </section>
+
+  <!-- ===== 场景2 ===== -->
+  <section class="scene" id="s2">
+    <div class="q2 grad">你要以什么身份<br>陪我一起跨年</div>
+    <div class="s2tip">选一个属于你的位置 ♡</div>
+    <div id="hearts"></div>
+  </section>
+
+  <!-- ===== 弹窗 ===== -->
+  <div id="modal">
+    <div class="card">
+      <div class="eh"><svg viewBox="0 0 32 29.6"><path fill="url(#gHeart)" d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2C22.1,20.3,32,17.8,32,8.4C32,3.8,28.2,0,23.6,0z"/></svg></div>
+      <h3 class="grad">你准备好了吗</h3>
+      <p>以 <span class="pick" id="pick">女朋友</span> 的身份<br>开启我们的跨年</p>
+      <div class="quote">烟花会散，但我想陪你跨过每一年</div>
+      <button class="btn" id="open" type="button">开 启 惊 喜</button>
+    </div>
+  </div>
+
+  <!-- ===== 第一次「再想想」的委屈奶蛙 ===== -->
+  <div id="sadNw" role="dialog" aria-label="委屈蹲着的奶蛙">
+    <div class="sad-in">
+      <img src="https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/sad_nw.png" alt="蹲着抱膝委屈的奶蛙">
+      <div class="sad-tx">再想想……真的不陪我跨年吗？</div>
+    </div>
+  </div>
+
+    <!-- ===== 场景4 惊喜 ===== -->
+  <section class="scene" id="s4">
+    <canvas id="fx"></canvas>
+    <div id="danmaku"></div>
+    <div class="fin"><span class="grad" id="fintext">那就一起跨年吧 ♡</span><span class="yr">2026 → 2027 · 有你才完整</span></div>
+    <div class="s4tip">愿新的一年，喜欢的人都在身边</div>
+    <div class="s4btns">
+      <button class="ghost" id="again" type="button">再看一次烟花</button>
+      <button class="ghost" id="nwToggle" type="button">抽象模式：关</button>
+    </div>
+    <div class="fw-bless" id="fwBless"><span class="b1">新年快乐 ♡</span><span class="b2">愿 2027，岁岁常欢愉，年年皆胜意</span></div>
+  </section>
+
+  
+
+  <!-- ===== 奶蛙抽象挂件 ===== -->
+  <div id="nwChaos"></div>
+  <button class="nw-pendant" id="nwPendant" type="button" title="点一下奶蛙">
+    <span class="nw-avatar"><img src="https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/nw_full.png" alt="奶蛙"></span>
+    <span class="nw-tag" id="nwTag">抽象奶蛙 · 点我</span>
+  </button>
+  <div class="nw-bubble" id="nwBubble">
+    <span class="nw-face"><img src="https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/nw_face.png" alt="奶蛙脸"></span>
+    <span id="nwBubbleTx">蛙趣～</span>
+  </div>
+  <div class="nw-toast" id="nwToast"></div>
+</div>
+
+<script>
+(function(){
+  var phone=document.getElementById('phone');
+  var bg=document.getElementById('bg'), bx=bg.getContext('2d');
+  var fx=document.getElementById('fx'), xc=fx.getContext('2d');
+  var W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
+
+  /* 奶蛙彩蛋资源与状态 */
+  var NW_SRC='https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/nw_full.png';
+  var nwImg=new Image(); nwImg.src=NW_SRC;
+  /* 奶家族谱随机形象图集（14 只，已排除豆奶）：每帧 [x,y,w,h] */
+  var nwAtlas=new Image();
+  nwAtlas.src='https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/nw_atlas.png';
+  var NW_FR=[[32,10,176,219],[267,9,186,221],[510,8,179,224],[751,13,178,213],[34,248,172,224],[302,248,116,224],[511,248,178,224],[749,248,182,224],[25,488,190,224],[301,488,118,224],[509,488,181,224],[730,500,220,200],[45,737,150,205],[248,736,224,208]];
+  var nwMode=false, nwPicked=false, nwFl=[], curScene='s1';
+  /* 奶家族谱捧爱心全员图集（14 只，已排除豆奶）：页面背景随机漂浮用 */
+  var nwHAtlas=new Image();
+  nwHAtlas.src='https://raw.githubusercontent.com/jianinnnn-code/naiwa-report/main/assets/hearts_atlas.png';
+  var NW_HF=[[51,6,138,228],[260,6,199,228],[509,6,181,228],[744,6,192,228],[25,246,189,228],[289,246,141,228],[506,246,188,228],[744,246,192,228],[19,486,201,228],[278,486,163,228],[486,516,228,168],[726,494,228,211],[43,726,154,228],[256,726,208,228]];
+  var hfFl=[];
+
+  /* =====================================================
+     背景：暮色星河（渐变夜空 + 极光 + 星点 + 流星 + 光斑 + 漂浮爱心）
+     ===================================================== */
+  var sprites={};
+  function makeSprite(rgb){
+    var c=document.createElement('canvas'); c.width=c.height=64;
+    var g=c.getContext('2d');
+    var rg=g.createRadialGradient(32,32,0,32,32,32);
+    rg.addColorStop(0,'rgba('+rgb+',.95)');
+    rg.addColorStop(.32,'rgba('+rgb+',.42)');
+    rg.addColorStop(1,'rgba('+rgb+',0)');
+    g.fillStyle=rg; g.fillRect(0,0,64,64);
+    return c;
+  }
+  sprites.rose=makeSprite('255,110,160');
+  sprites.gold=makeSprite('255,205,140');
+  sprites.pink=makeSprite('255,170,205');
+  sprites.white=makeSprite('255,242,250');
+  var spriteList=[sprites.rose,sprites.gold,sprites.pink,sprites.rose,sprites.white];
+
+  var stars=[], shooters=[], motes=[], hearts=[];
+  function seedStars(){
+    stars=[];
+    var n=Math.round(Math.min(W*H/6500,420));
+    for(var i=0;i<n;i++){
+      stars.push({
+        x:Math.random()*W, y:Math.random()*H*0.8,
+        r:0.4+Math.random()*1.3, a:0.25+Math.random()*0.65,
+        ph:Math.random()*6.28, sp:0.5+Math.random()*1.7,
+        big:Math.random()<0.06
+      });
+    }
+  }
+  function seedMotes(){
+    motes=[]; hearts=[];
+    var nm=Math.round(Math.min(W*H/20000,90));
+    for(var i=0;i<nm;i++){
+      motes.push({
+        x:Math.random()*W, y:Math.random()*H,
+        r:6+Math.random()*38, v:0.12+Math.random()*0.42,
+        dx:(Math.random()-.5)*0.2, ph:Math.random()*6.28,
+        a:0.1+Math.random()*0.2, k:Math.floor(Math.random()*spriteList.length)
+      });
+    }
+    var nh=Math.round(Math.min(W*H/32000,52));
+    for(var j=0;j<nh;j++){
+      hearts.push({
+        x:Math.random()*W, y:Math.random()*H,
+        s:7+Math.random()*15, v:0.16+Math.random()*0.42,
+        a:0.1+Math.random()*0.24, ph:Math.random()*6.28,
+        c:Math.random()<0.55?'255,255,255':'255,146,190'
+      });
+    }
+  }
+  function fit(){
+    W=phone.clientWidth; H=phone.clientHeight;
+    [[bg,bx],[fx,xc]].forEach(function(p){
+      p[0].width=Math.max(1,Math.round(W*DPR));
+      p[0].height=Math.max(1,Math.round(H*DPR));
+      p[1].setTransform(DPR,0,0,DPR,0,0);
+    });
+    seedStars(); seedMotes();
+  }
+
+  function blob(x,y,r,rgb,a){
+    var rg=bx.createRadialGradient(x,y,0,x,y,r);
+    rg.addColorStop(0,'rgba('+rgb+','+a+')');
+    rg.addColorStop(1,'rgba('+rgb+',0)');
+    bx.fillStyle=rg; bx.fillRect(x-r,y-r,r*2,r*2);
+  }
+
+  var t=0;
+  function drawBg(){
+    requestAnimationFrame(drawBg);
+    t++;
+    var g=bx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#0a0314'); g.addColorStop(.36,'#200930'); g.addColorStop(.70,'#4a1140'); g.addColorStop(1,'#7c1e4d');
+    bx.globalCompositeOperation='source-over';
+    bx.globalAlpha=1;
+    bx.fillStyle=g; bx.fillRect(0,0,W,H);
+
+    // 缓慢游动的极光光晕
+    bx.globalCompositeOperation='lighter';
+    var big=Math.max(W,H);
+    blob(W*.26+Math.sin(t*.00023)*W*.06, H*.24+Math.cos(t*.00019)*H*.05, big*.48, '255,110,160', .17);
+    blob(W*.78+Math.cos(t*.00017)*W*.05, H*.3+Math.sin(t*.00021)*H*.06, big*.44, '150,112,255', .17);
+    blob(W*.52+Math.sin(t*.00015+1.2)*W*.08, H*.95, big*.55, '255,196,138', .17);
+    bx.globalCompositeOperation='source-over';
+
+    // 星星
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i];
+      var tw=0.55+0.45*Math.sin(t*0.02*s.sp+s.ph);
+      var al=s.a*tw;
+      bx.globalAlpha=al;
+      bx.fillStyle='#fff6fb';
+      if(s.big){
+        bx.fillRect(s.x-s.r*3,s.y-0.5,s.r*6,1);
+        bx.fillRect(s.x-0.5,s.y-s.r*3,1,s.r*6);
+      }
+      bx.beginPath(); bx.arc(s.x,s.y,s.r,0,6.283); bx.fill();
+    }
+    bx.globalAlpha=1;
+
+    // 流星
+    if(shooters.length<2 && Math.random()<0.006){
+      shooters.push({x:W*(0.12+Math.random()*0.76), y:H*(0.04+Math.random()*0.3), vx:-(6+Math.random()*4), vy:2.4+Math.random()*1.6, life:1});
+    }
+    for(var k=shooters.length-1;k>=0;k--){
+      var sh=shooters[k];
+      sh.x+=sh.vx; sh.y+=sh.vy; sh.life-=0.016;
+      if(sh.life<=0){ shooters.splice(k,1); continue; }
+      var tx=sh.x-sh.vx*7, ty=sh.y-sh.vy*7;
+      var lg=bx.createLinearGradient(sh.x,sh.y,tx,ty);
+      lg.addColorStop(0,'rgba(255,242,248,'+(0.85*sh.life)+')');
+      lg.addColorStop(1,'rgba(255,242,248,0)');
+      bx.strokeStyle=lg; bx.lineWidth=1.6; bx.lineCap='round';
+      bx.beginPath(); bx.moveTo(sh.x,sh.y); bx.lineTo(tx,ty); bx.stroke();
+    }
+
+    // 光斑（柔光散景）
+    bx.globalCompositeOperation='lighter';
+    for(var m=0;m<motes.length;m++){
+      var mo=motes[m];
+      mo.y-=mo.v; mo.x+=mo.dx+Math.sin(t*0.008+mo.ph)*0.12; mo.ph+=0.01;
+      if(mo.y<-mo.r-10){ mo.y=H+mo.r+10; mo.x=Math.random()*W; }
+      if(mo.x<-mo.r-10) mo.x=W+mo.r;
+      if(mo.x>W+mo.r+10) mo.x=-mo.r;
+      var ma=mo.a*(0.6+0.4*Math.sin(mo.ph*1.5));
+      bx.globalAlpha=Math.max(0,ma);
+      bx.drawImage(spriteList[mo.k], mo.x-mo.r, mo.y-mo.r, mo.r*2, mo.r*2);
+    }
+    bx.globalCompositeOperation='source-over';
+
+    // 漂浮小爱心
+    for(var h=0;h<hearts.length;h++){
+      var he=hearts[h];
+      he.y-=he.v; he.ph+=0.012;
+      if(he.y<-24){ he.y=H+20; he.x=Math.random()*W; }
+      var hx=he.x+Math.sin(he.ph)*10;
+      var ha=he.a*(0.72+0.28*Math.sin(he.ph*1.7));
+      bx.save();
+      bx.globalAlpha=Math.max(0,ha);
+      bx.translate(hx,he.y);
+      bx.rotate(Math.sin(he.ph)*0.22);
+      bx.fillStyle='rgb('+he.c+')';
+      bx.font=he.s+'px serif';
+      bx.textAlign='center'; bx.textBaseline='middle';
+      bx.fillText('♡',0,0);
+      bx.restore();
+    }
+
+    // 奶家族谱捧爱心全员：随机漂浮在整页背景里（一直开启，位置/形象/大小随机，缓缓上浮摇摆）
+    if(nwHAtlas.complete && nwHAtlas.naturalWidth){
+      var nscF=Math.max(.70,Math.min(1.15,Math.min(W,H)/900));
+      var hfN=Math.min(26,Math.max(12,Math.round(W*H/42000)));
+      function newHf(anywhere){
+        return {
+          x:Math.random()*W, y:anywhere?Math.random()*H:H+70+Math.random()*60,
+          f:Math.floor(Math.random()*NW_HF.length),
+          s:(32+Math.random()*30)*nscF,
+          v:(0.22+Math.random()*0.34)*nscF,
+          ph:Math.random()*6.28, a:0.30+Math.random()*0.20,
+          rot:(Math.random()-.5)*0.55, vr:(Math.random()-.5)*0.004,
+          drift:(Math.random()-.5)*0.28
+        };
+      }
+      while(hfFl.length<hfN) hfFl.push(newHf(true));
+      for(var zf=0;zf<hfFl.length;zf++){
+        var hq=hfFl[zf];
+        hq.y-=hq.v; hq.ph+=0.012; hq.rot+=hq.vr+Math.sin(hq.ph*0.5)*0.003;
+        hq.x+=hq.drift+Math.sin(hq.ph*0.8)*0.32;
+        if(hq.x<-100) hq.x=W+80; else if(hq.x>W+100) hq.x=-80;
+        if(hq.y<-hq.s*0.8){ hfFl[zf]=newHf(false); continue; }
+        var hr=NW_HF[hq.f];
+        var hw=hq.s*hr[2]/hr[3], hh=hq.s;
+        bx.save();
+        bx.globalAlpha=hq.a*(0.72+0.28*Math.sin(hq.ph));
+        bx.translate(hq.x,hq.y);
+        bx.rotate(hq.rot);
+        bx.drawImage(nwHAtlas, hr[0],hr[1],hr[2],hr[3], -hw/2,-hh/2,hw,hh);
+        bx.restore();
+      }
+    }
+    bx.globalAlpha=1;
+
+    // 奶蛙抽象模式：缓缓上浮的奶蛙
+    if(nwMode && nwFl.length<16 && Math.random()<0.04){
+      var nsc=Math.max(.7,Math.min(1.5,Math.min(W,H)/900));
+      nwFl.push({
+        x:W*(0.05+Math.random()*0.9), y:H+70,
+        s:(34+Math.random()*30)*nsc, v:(0.55+Math.random()*0.6)*nsc,
+        ph:Math.random()*6.28, a:0.42+Math.random()*0.3,
+        rot:(Math.random()-.5)*0.5,
+        f:Math.floor(Math.random()*NW_FR.length)
+      });
+    }
+    for(var q=nwFl.length-1;q>=0;q--){
+      var nf=nwFl[q];
+      nf.y-=nf.v; nf.ph+=0.02;
+      if(nf.y<-nf.s*1.9){ nwFl.splice(q,1); continue; }
+      bx.save();
+      bx.globalAlpha=nf.a*(0.75+0.25*Math.sin(nf.ph));
+      bx.translate(nf.x+Math.sin(nf.ph*0.7)*22, nf.y);
+      bx.rotate(nf.rot+Math.sin(nf.ph*0.8)*0.16);
+      if(nwAtlas.complete && nwAtlas.naturalWidth){
+        var ffr=NW_FR[nf.f||0];
+        var fh=nf.s*1.58, fw=fh*ffr[2]/ffr[3];
+        bx.drawImage(nwAtlas, ffr[0], ffr[1], ffr[2], ffr[3], -fw/2, -fh/2, fw, fh);
+      }else if(nwImg.complete && nwImg.naturalWidth){
+        var nhh=nf.s*1.58;
+        bx.drawImage(nwImg, -nf.s/2, -nhh/2, nf.s, nhh);
+      }
+      bx.restore();
+    }
+    bx.globalAlpha=1;
+  }
+
+  /* =====================================================
+     场景切换
+     ===================================================== */
+  function show(id){
+    curScene=id;
+    ['s1','s2','s4'].forEach(function(s){ document.getElementById(s).classList.toggle('on', s===id); });
+    if(id==='s2'){
+      var bs=document.querySelectorAll('.hb');
+      bs.forEach(function(b,i){
+        b.style.animation='none';
+        void b.offsetWidth;
+        b.style.animation='';
+        b.style.animationDelay=(0.28+i*0.14)+'s';
+      });
+    }
+    if(id==='s4'){
+      if(nwPicked) setNwMode(true, true);
+      startFx();
+    }
+  }
+  document.getElementById('yes').onclick=function(){ show('s2'); };
+
+  /* 逃跑的「再想想」 */
+  var no=document.getElementById('no');
+  var noTexts=['再想想','真的不嘛？','再想一秒…','骗你的吧','就答应嘛 ♡','不许再想啦'];
+  var noIdx=0, noMoves=0, teaseTimer=0;
+  var NW_TEASE=['再想就过分了嗷！','蛙趣，快同意！','不许再想啦！','再想奶蛙要笑你了','直接同意，听懂掌声'];
+  function showTease(txt){
+    var el=document.getElementById('nwTease');
+    document.getElementById('nwTeaseTx').textContent=txt;
+    el.classList.add('on');
+    clearTimeout(teaseTimer);
+    teaseTimer=setTimeout(function(){ el.classList.remove('on'); },1800);
+  }
+  function moveNo(){
+    var x=(Math.random()-.5)*W*0.28, y=(Math.random()-.5)*H*0.09;
+    no.style.left=Math.max(-W*0.2,Math.min(W*0.2,x))+'px';
+    no.style.top=Math.max(-40,Math.min(40,y))+'px';
+    noIdx=(noIdx+1)%noTexts.length;
+    no.textContent=noTexts[noIdx];
+    noMoves++;
+    if(nwMode){ showTease(NW_TEASE[noMoves%NW_TEASE.length]); }
+    else if(noMoves%3===0){ showTease('奶蛙都看不下去了：快同意！'); }
+  }
+  var sadShown=false, sadTimer=0;
+  function showSadNw(){
+    sadShown=true;
+    var el=document.getElementById('sadNw');
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(sadTimer);
+    sadTimer=setTimeout(function(){ el.classList.remove('on'); }, 2800);
+  }
+  document.getElementById('sadNw').addEventListener('click',function(){
+    this.classList.remove('on'); clearTimeout(sadTimer);
+  });
+  function declineNo(){
+    if(!sadShown){ showSadNw(); return; }
+    moveNo();
+  }
+  no.addEventListener('mouseenter',declineNo);
+  no.addEventListener('touchstart',function(e){ e.preventDefault(); declineNo(); });
+
+  /* =====================================================
+     身份爱心（含隐藏款：奶蛙）
+     ===================================================== */
+  var opts=[
+    {t:'朋友',      x:22, y:24, g:'gA'},
+    {t:'闺蜜',      x:50, y:15, g:'gB'},
+    {t:'兄弟',      x:78, y:24, g:'gC'},
+    {t:'加入 crush', x:22, y:78, g:'gD'},
+    {t:'女朋友',    x:50, y:87, g:'gB'},
+    {t:'男朋友',    x:78, y:78, g:'gF'},
+    {t:'奶蛙',      x:50, y:50, g:'gN', secret:true}
+  ];
+  var box=document.getElementById('hearts');
+  opts.forEach(function(o){
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='hb'+(o.secret?' secret':'');
+    b.style.left=o.x+'%'; b.style.top=o.y+'%';
+    b.innerHTML=(o.secret?'<span class="secret-tag">2027 · 隐藏款</span>':'')+'<span class="ic"><span class="in"><svg viewBox="0 0 32 29.6"><path fill="url(#'+o.g+')" d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2C22.1,20.3,32,17.8,32,8.4C32,3.8,28.2,0,23.6,0z"/></svg><span class="lb">'+o.t+'</span></span></span>';
+    b.onclick=function(){
+      nwPicked=!!o.secret;
+      document.getElementById('pick').textContent=o.t;
+      document.getElementById('fintext').textContent='和'+o.t+'一起跨年吧 ♡';
+      document.getElementById('modal').classList.add('on');
+    };
+    box.appendChild(b);
+  });
+
+  var modal=document.getElementById('modal');
+  document.getElementById('open').onclick=function(){
+    modal.classList.remove('on');
+    show('s4');
+  };
+
+  /* =====================================================
+     场景4：升腾火箭 + 爱心形烟花 + 金色碎钻 + 飘浮小爱心
+     ===================================================== */
+  var parts=[], rockets=[], faceParts=[], faceData=null, faceC=null, faceT=0, faceRel=false;
+  var fxOn=false, fxLast=0, spawnAt=0, pat=0, fxIdle=true;
+  var fxT1=0, fxT2=0, finaleTimer=0, restartTimer=0;
+  var PAL=[
+    ['#ff5c93','#ff9dc0','#ffd1e0','#ffffff','#ffd9a8'],
+    ['#ffd9a8','#ffb86b','#fff0d6','#ffffff','#ff9dc0'],
+    ['#cbb0ff','#ff9dc0','#ffd9a8','#ffffff','#ff7ab0'],
+    ['#ff7ab0','#ffb3d1','#ffe6ee','#ffd9a8','#ffffff']
+  ];
+var FACE_ASPECT=1.359;
+var FACE_PAL=["#fff39c","#feeb86","#ffed70","#ffea6f","#ffea69","#ffe666","#ffe563","#f5db98","#ffdb6b","#ffe162","#ffd762","#ffdf59","#ffd955","#ffd352","#ffd05b","#ffcc58","#f0ca7d","#ffd04a","#ffcc4a","#fec949","#ffcb40","#ffc93f","#ffc83c","#ffc53c","#ffc538","#ffc338","#febf3c","#ffc035","#febf32","#febc31","#fdba34","#fdb92f","#fbb52f","#f6b839","#f5ae2c","#f0b137","#e0b257","#efa72a","#eba022","#dda134","#d79126","#90622e","#2c0a03","#0c0302","#010201","#020000","#000002","#000000"];
+var FACE_PTS="429,8,0;444,7,1;451,8,2;459,7,2;473,11,2;480,5,0;490,11,2;506,2,1;519,13,2;527,9,0;533,2,0;388,17,0;395,19,0;405,21,2;419,26,2;430,23,2;441,24,2;451,19,2;466,27,2;475,24,2;481,19,2;492,17,2;506,20,3;518,20,3;529,26,3;532,18,2;550,21,2;561,20,3;564,23,3;581,19,1;352,34,0;370,39,1;374,33,1;384,31,2;401,32,2;409,35,2;417,39,2;427,38,2;437,35,2;449,33,2;466,40,2;471,40,2;481,35,2;497,38,3;501,42,3;512,33,3;528,34,3;534,31,2;543,37,4;555,37,4;567,36,3;582,36,3;590,40,3;597,32,3;614,40,3;322,47,0;336,56,2;342,56,2;359,52,2;366,46,2;373,56,2;385,53,2;396,54,2;409,48,2;417,53,2;426,47,2;441,55,2;452,48,2;465,47,2;468,48,3;483,45,2;491,49,4;505,46,3;514,55,4;530,52,5;538,51,5;544,45,5;553,55,6;570,56,5;574,52,5;589,53,5;598,56,5;607,51,3;623,55,3;634,53,3;645,55,0;301,67,1;317,69,1;323,68,2;337,66,2;346,64,2;356,66,2;363,67,2;381,69,2;389,64,2;400,66,2;408,69,2;416,68,2;426,66,2;440,62,2;453,65,3;463,70,3;470,59,3;481,67,4;491,61,4;508,67,4;514,69,4;524,67,5;533,64,5;549,70,6;561,64,6;569,63,6;575,65,6;592,69,9;602,70,5;608,61,5;621,62,3;629,64,3;643,65,3;651,69,3;296,79,2;299,74,2;316,74,2;326,80,2;333,83,2;341,75,2;355,74,2;369,76,2;374,74,2;389,79,2;399,81,4;411,85,3;421,76,3;430,76,3;436,79,3;453,76,2;460,78,3;474,80,4;484,82,4;493,83,4;508,75,4;518,82,5;522,79,5;537,84,5;546,80,6;561,83,6;572,79,9;580,76,9;591,83,9;601,82,9;608,84,9;625,85,9;632,83,9;641,84,8;656,78,3;660,79,3;674,82,1;271,88,2;284,89,1;294,90,2;301,97,2;310,90,2;324,96,2;337,96,2;349,94,2;359,89,2;364,94,2;375,96,2;389,94,4;401,94,3;407,92,3;422,98,4;427,98,4;444,94,4;452,90,4;462,94,4;473,88,4;487,94,4;493,97,4;505,94,4;516,89,4;526,93,4;540,99,4;545,93,5;554,93,5;571,98,6;578,92,9;587,95,9;603,89,9;613,88,9;618,91,9;633,92,9;641,95,9;649,96,9;660,94,8;672,90,8;685,93,1;694,93,0;260,104,1;268,110,1;282,109,2;295,109,2;306,105,2;315,112,2;327,106,2;333,113,2;343,114,2;359,104,2;364,111,2;375,104,2;390,107,4;401,104,4;408,110,4;415,105,4;431,113,4;444,104,4;451,111,4;462,110,4;470,103,4;480,103,4;494,108,4;505,104,4;512,105,4;528,114,3;540,103,4;543,113,3;557,111,5;566,108,6;579,107,6;590,103,9;601,112,9;608,108,9;623,107,11;629,104,11;642,103,9;656,112,9;665,112,9;675,107,8;686,108,8;699,112,3;704,113,1;241,126,2;252,122,1;263,127,2;272,126,2;284,122,2;294,118,2;301,122,2;309,121,2;325,124,2;332,128,2;346,121,2;357,123,4;366,121,4;381,124,4;389,126,4;402,117,4;410,125,5;417,121,5;426,119,4;439,118,4;449,127,4;462,123,4;476,123,4;487,124,2;496,118,2;505,126,2;511,128,2;523,122,3;533,123,4;548,117,3;561,122,5;568,124,6;577,120,6;590,123,6;598,125,9;609,117,9;619,117,9;629,126,11;641,127,9;655,117,9;668,128,9;670,127,9;684,122,9;699,120,8;706,128,8;718,122,1;232,141,1;240,133,1;251,137,2;258,132,2;271,133,2;281,139,2;292,134,2;303,136,2;315,137,2;328,142,3;336,134,2;342,142,3;358,138,4;365,134,4;378,138,4;388,139,5;400,133,5;407,143,6;423,141,6;426,132,5;439,136,6;452,132,4;462,132,4;469,139,2;483,139,3;493,137,2;502,135,3;517,141,4;522,133,4;539,138,5;549,134,5;557,134,6;571,136,9;580,143,9;588,138,9;602,142,9;610,136,9;618,141,9;628,132,11;643,137,11;654,135,9;666,132,9;672,139,10;681,135,9;697,139,8;704,133,8;715,140,8;726,133,0;219,152,2;232,157,2;242,151,2;252,149,2;259,150,2;274,156,2;279,150,2;291,150,2;302,150,2;311,152,2;326,152,3;337,152,4;342,154,4;359,149,4;362,152,4;377,152,5;391,153,6;401,146,6;409,155,9;416,147,6;432,156,9;437,153,6;448,154,3;463,148,2;470,154,4;483,154,4;493,150,4;508,153,5;515,152,6;527,154,11;540,150,9;549,153,11;560,155,11;571,156,11;582,153,11;589,154,11;602,151,9;610,147,9;623,157,11;631,148,11;640,151,11;651,157,11;660,149,11;671,153,11;687,148,10;692,151,10;707,156,8;713,147,8;724,148,8;735,154,3;208,163,0;215,163,2;225,169,2;237,166,2;252,166,3;258,170,3;274,164,3;282,171,3;292,163,3;299,171,3;316,165,4;324,166,4;332,172,4;346,163,4;351,166,4;365,169,6;379,167,6;385,162,6;397,163,6;412,166,9;420,172,11;428,166,9;438,169,5;447,170,2;465,170,4;469,163,4;485,161,4;493,165,6;508,167,39;518,164,1;528,165,41;540,161,12;549,162,12;558,166,12;565,170,12;577,164,11;586,164,11;599,168,10;609,168,10;618,165,10;631,171,12;645,168,12;649,164,12;665,163,11;675,165,11;681,172,10;698,162,10;707,163,10;715,166,8;725,164,8;737,168,8;746,162,1;209,178,2;221,181,2;230,178,2;242,176,3;246,176,3;262,183,3;268,179,3;284,181,3;288,177,3;300,176,3;312,175,4;327,179,5;334,182,6;347,184,5;355,178,6;365,175,6;376,183,6;392,184,9;399,182,11;405,178,11;418,182,11;427,179,11;441,184,5;454,182,4;459,183,5;476,181,36;482,180,43;491,183,43;508,180,43;517,184,44;523,185,44;537,177,43;543,177,43;558,183,43;566,185,43;577,180,41;586,186,40;597,185,13;611,181,10;621,178,10;635,186,13;645,181,14;650,184,13;662,185,13;672,181,12;687,177,10;696,175,10;702,177,10;721,185,10;728,178,8;739,183,8;747,181,8;762,175,0;173,194,0;183,193,1;197,191,2;207,192,2;218,193,3;229,189,3;240,191,3;253,196,4;260,194,4;272,197,4;283,198,4;292,200,5;305,199,5;312,194,5;324,199,6;335,195,6;344,199,6;354,190,6;368,199,6;379,196,11;390,192,11;399,190,11;405,194,11;419,194,12;426,197,11;441,192,6;449,193,8;460,190,6;476,200,43;484,199,43;493,198,44;502,198,44;515,199,41;522,198,41;533,195,43;550,189,44;555,192,44;566,190,44;582,198,43;588,193,43;600,189,13;606,199,17;619,195,14;635,200,13;642,191,13;651,200,13;667,191,13;677,193,12;684,191,12;698,200,12;703,196,10;714,199,10;723,190,10;740,193,8;752,199,8;761,190,1;166,214,2;175,204,1;183,207,2;198,206,2;204,206,3;219,212,6;227,211,6;242,210,5;247,207,5;264,211,4;269,211,4;278,215,4;291,209,5;303,204,5;314,207,6;322,213,6;331,207,6;347,206,6;354,210,6;364,214,9;381,204,11;387,212,11;397,214,12;409,205,12;420,211,12;429,211,11;443,209,12;451,213,43;463,209,44;476,205,43;485,205,44;495,206,40;504,212,19;517,212,36;523,209,36;534,210,35;547,204,35;558,212,35;569,213,35;576,205,42;585,209,42;599,208,44;608,213,43;617,214,22;632,210,13;645,206,13;650,207,13;660,207,13;675,209,13;683,210,13;692,213,13;703,206,12;714,211,10;730,212,10;734,208,10;747,206,8;763,204,8;769,212,8;169,219,2;175,226,2;182,221,2;200,219,3;206,221,4;217,219,6;224,229,11;241,226,9;247,221,5;261,221,5;270,229,5;280,222,5;296,225,5;299,222,5;314,218,6;322,226,6;337,225,6;348,223,9;355,228,9;365,227,11;374,222,11;385,224,11;395,220,12;406,223,17;418,223,17;434,226,22;444,220,42;450,219,44;463,222,41;470,218,41;480,221,19;493,228,35;506,221,35;514,220,35;529,222,35;538,226,35;550,218,35;556,222,35;564,228,35;577,227,35;589,218,39;599,221,40;606,220,43;622,218,18;630,223,13;643,219,13;655,221,13;665,225,17;671,220,13;683,226,13;694,222,13;709,220,12;715,222,12;725,218,10;734,225,10;749,227,10;763,221,8;771,228,8;778,226,1;155,243,3;168,235,2;176,233,2;185,237,2;193,237,2;206,238,4;216,234,11;227,238,12;236,240,11;247,233,6;259,237,5;268,239,5;283,239,5;294,232,5;302,236,6;309,237,6;320,238,6;335,238,6;344,235,6;352,236,11;370,239,11;375,240,11;385,238,12;399,243,17;408,239,17;423,241,20;431,239,19;440,237,43;449,242,26;465,237,19;476,233,33;480,238,33;492,236,35;508,234,35;512,235,39;527,235,35;532,238,39;546,235,35;557,240,35;568,239,35;579,242,35;593,236,35;598,242,33;609,240,33;623,240,40;636,242,18;639,239,17;653,239,17;662,235,17;676,238,13;682,235,13;694,234,13;706,234,13;713,233,14;724,240,12;734,237,10;751,238,10;756,242,10;773,233,8;778,238,8;146,251,8;156,250,5;166,250,6;174,255,40;189,256,8;197,251,11;209,254,12;220,256,12;225,251,12;240,249,11;247,247,6;261,257,5;275,248,5;283,251,5;293,251,5;306,258,6;309,255,6;321,247,6;333,255,6;349,248,9;354,247,11;367,252,11;376,250,12;390,256,17;396,251,17;410,255,17;423,251,20;432,253,31;443,248,26;448,248,26;465,250,33;472,248,35;481,247,35;494,248,35;505,250,39;513,252,39;524,250,39;532,247,39;550,250,39;554,249,35;568,258,35;576,257,35;589,251,35;602,251,33;607,253,33;622,254,19;630,257,19;645,258,17;652,256,17;665,249,17;670,249,17;681,247,17;694,255,13;704,253,13;712,249,13;731,247,12;738,256,12;751,255,10;758,256,10;772,255,8;784,248,8;795,251,0;145,264,8;157,261,43;165,264,42;174,265,43;187,270,43;195,268,43;206,264,17;221,265,13;225,265,13;241,263,11;252,267,9;262,263,6;267,263,6;280,266,6;288,267,5;302,265,6;313,272,6;321,271,6;333,270,6;342,272,6;355,272,11;364,266,11;379,263,12;386,269,12;402,265,17;406,265,17;423,263,21;431,265,23;442,263,33;452,271,35;465,268,35;472,268,35;480,271,39;495,266,39;506,266,39;514,264,39;526,268,39;536,261,39;548,266,39;558,268,35;572,263,35;578,273,35;591,265,33;602,272,33;610,271,26;618,272,19;632,264,18;645,269,17;657,271,17;666,267,17;678,262,17;688,269,17;693,270,17;705,267,13;720,263,13;725,268,13;734,267,13;751,267,14;757,270,14;773,270,10;781,271,10;793,263,1;800,262,0;139,279,42;157,285,44;161,278,44;174,285,44;187,286,47;193,287,44;204,283,43;221,284,31;226,283,21;238,276,12;248,279,9;261,279,6;272,283,6;279,277,6;294,281,5;299,277,6;317,283,6;323,278,6;339,283,6;347,280,6;354,280,11;363,283,11;376,285,12;387,281,12;398,286,13;407,284,17;417,282,20;428,286,23;439,285,30;453,281,34;465,280,35;474,282,37;483,276,39;493,279,39;504,286,39;513,283,39;527,278,39;535,277,39;550,278,39;557,279,35;571,285,35;579,282,35;586,286,35;596,280,33;609,284,26;622,279,21;635,286,20;638,283,19;653,280,17;663,279,17;675,282,17;689,287,17;699,280,17;709,283,17;718,287,13;723,281,13;737,283,13;746,287,13;756,280,14;767,280,14;782,276,10;788,283,8;802,284,8;131,299,42;145,299,42;151,295,41;160,300,15;179,300,36;182,294,36;197,296,35;204,299,35;216,296,43;225,296,20;236,291,12;250,293,9;262,293,6;270,291,6;279,295,6;292,295,5;306,291,6;316,292,6;328,296,6;334,297,6;348,301,6;355,290,9;363,299,11;379,298,12;385,296,12;394,291,12;407,301,17;421,300,17;426,295,20;437,293,26;448,300,26;460,296,34;474,300,38;487,296,38;494,300,39;503,293,39;517,293,39;524,295,39;536,294,39;546,295,39;553,300,39;564,296,37;579,295,35;587,291,35;599,294,33;610,293,26;623,296,21;627,295,21;646,290,19;654,301,19;662,297,18;673,293,17;686,297,17;694,296,17;706,299,17;713,291,17;725,293,13;740,295,13;751,295,13;757,298,13;766,301,14;783,294,10;789,299,10;804,297,8;808,299,8;129,312,44;144,315,15;155,305,15;168,313,36;176,304,36;188,309,33;198,316,35;211,305,35;220,309,33;230,309,13;238,309,12;246,308,9;262,305,6;267,314,6;283,311,5;289,306,5;301,315,6;314,315,6;321,309,6;335,314,6;342,314,6;355,305,9;366,309,11;378,315,11;387,312,11;397,313,12;405,313,12;416,311,17;427,308,17;438,308,20;452,310,26;461,311,30;475,308,37;484,310,38;498,308,38;506,307,40;513,313,40;526,307,40;532,314,38;546,313,39;557,311,39;568,316,38;582,310,34;589,307,34;602,305,33;609,314,33;617,312,26;632,311,23;641,306,21;657,313,20;666,305,18;676,307,17;682,310,18;696,306,17;708,311,17;720,315,17;729,309,17;742,313,13;747,314,13;761,307,13;767,305,14;781,307,14;789,307,10;798,310,8;810,308,8;131,325,8;146,321,36;157,329,36;165,325,33;177,325,35;187,329,35;199,322,35;203,330,35;216,328,33;226,324,13;238,327,11;253,325,9;261,323,6;268,330,6;278,330,6;293,320,5;306,320,6;314,320,6;328,322,6;338,319,6;346,320,6;352,325,6;370,327,11;380,328,11;388,320,11;398,321,12;409,323,12;419,321,17;432,324,17;440,320,20;451,325,20;466,325,26;469,322,26;482,327,33;497,330,37;508,329,38;518,330,40;521,324,40;537,327,38;548,326,38;561,320,38;568,330,38;575,320,37;592,330,34;596,319,34;613,327,30;621,325,27;634,328,26;638,320,23;655,330,21;666,323,20;673,323,20;681,328,20;693,325,20;706,323,18;718,324,18;725,329,18;735,320,17;746,324,17;761,323,13;767,326,13;778,325,14;789,329,14;799,321,10;810,323,8;135,341,15;146,339,36;150,342,36;162,336,35;174,345,39;185,337,35;200,345,39;206,335,35;220,342,13;227,342,10;238,336,10;250,342,9;260,343,5;267,339,6;280,334,5;295,335,5;300,343,5;317,344,4;322,344,4;331,341,4;349,335,6;353,341,6;369,342,6;381,338,11;386,335,11;396,344,11;405,335,12;418,334,13;428,335,17;437,339,17;451,340,20;464,339,21;476,334,26;481,334,26;492,342,26;508,339,37;512,337,37;526,337,40;539,344,38;546,340,38;560,339,38;565,344,38;583,333,37;591,338,34;596,335,34;608,342,32;619,333,30;629,342,27;642,341,25;653,335,23;659,337,22;670,336,21;686,337,20;695,340,20;704,337,20;720,340,18;726,339,18;737,337,17;752,336,17;763,343,17;773,335,13;780,345,13;789,335,14;803,336,10;813,335,8;826,336,0;129,356,16;142,354,36;154,358,35;165,352,35;171,353,39;184,354,39;197,353,39;204,353,35;217,355,14;232,351,9;238,349,9;252,350,5;263,357,4;269,358,3;281,352,4;292,358,4;302,353,4;311,357,4;324,352,4;332,350,4;348,357,4;360,358,5;368,357,6;379,357,9;390,350,11;401,351,11;406,358,11;415,353,12;429,357,13;441,358,17;455,355,17;458,355,17;469,359,20;486,351,26;491,356,26;506,359,30;516,349,32;527,348,37;539,356,37;549,358,37;558,358,37;569,353,38;578,352,37;585,349,37;602,350,34;612,357,32;623,354,31;630,351,29;640,355,27;654,358,25;662,358,23;678,351,21;688,355,21;699,357,20;704,351,20;717,353,19;723,358,19;738,353,18;750,350,17;756,354,17;767,351,13;777,348,13;790,354,15;805,355,10;811,352,10;820,353,8;137,363,15;143,370,36;156,368,35;166,373,39;179,365,39;186,374,39;197,364,39;209,363,15;215,368,10;226,370,8;241,366,3;252,369,3;262,367,3;270,363,3;281,373,2;295,363,3;299,365,3;315,367,3;321,367,3;335,371,4;344,369,4;357,369,6;362,370,6;374,363,6;387,362,9;394,367,11;408,363,11;423,372,12;430,369,12;439,373,12;448,366,17;459,372,17;472,367,20;482,372,20;492,371,23;506,367,30;514,367,30;525,366,32;537,367,34;545,371,34;557,367,37;571,367,37;577,372,37;593,371,34;599,370,34;612,365,32;623,373,31;633,370,30;642,370,27;650,371,27;664,373,25;673,370,24;681,367,22;698,365,21;707,365,21;716,373,21;725,373,20;734,369,20;751,372,18;758,369,18;771,371,17;782,369,13;789,370,13;802,368,14;816,364,10;825,366,8;135,387,15;141,383,36;154,382,35;162,384,39;178,384,40;184,386,39;196,378,33;208,382,10;218,388,5;229,387,3;238,385,3;246,380,3;262,384,2;273,381,3;279,381,3;292,377,2;301,384,3;310,380,3;327,387,5;332,378,4;342,377,4;358,385,9;364,382,9;378,377,6;390,386,12;396,385,12;410,380,12;423,379,12;430,380,13;440,386,17;452,383,17;466,379,18;470,384,20;480,388,23;492,382,23;504,386,26;518,384,33;523,381,33;538,379,34;550,386,34;555,381,34;566,385,34;575,384,34;585,386,34;600,383,34;607,377,34;620,388,32;632,386,31;638,378,29;649,384,28;661,380,25;675,384,25;683,382,23;693,383,21;705,381,21;714,380,21;725,377,20;736,383,20;746,378,18;762,382,17;770,380,18;783,385,17;792,384,15;803,382,14;811,381,14;823,382,8;834,383,8;135,401,15;141,391,36;152,391,39;167,398,39;173,393,40;189,400,15;198,399,10;209,396,8;217,397,5;231,402,3;242,400,3;246,394,3;264,397,2;271,394,3;284,397,3;296,392,3;307,391,5;310,395,5;325,392,5;335,402,18;344,400,18;356,398,19;363,396,18;380,399,35;385,396,33;398,395,33;409,398,37;415,393,26;431,393,33;437,400,40;450,402,40;462,392,33;474,394,35;486,399,40;496,392,33;500,400,40;512,393,35;521,393,34;536,402,37;545,394,37;560,393,34;569,398,34;582,391,34;590,395,34;602,394,34;612,393,34;621,402,34;629,394,32;646,399,29;649,393,29;661,394,25;677,399,25;689,399,23;696,395,23;708,397,22;713,397,21;726,397,21;734,391,20;752,395,19;758,393,18;770,401,18;777,397,18;791,400,13;802,394,14;809,399,14;819,401,10;829,393,8;132,415,16;144,414,33;156,414,39;161,415,39;172,407,39;182,406,33;200,410,8;203,406,8;221,412,3;232,406,3;236,409,2;247,407,2;258,413,3;268,407,3;282,410,5;289,412,13;303,410,19;313,406,18;325,408,33;333,405,33;348,412,40;355,412,40;370,407,40;376,413,42;386,413,42;402,406,40;407,409,42;421,414,42;432,416,42;438,410,42;454,414,42;458,417,42;474,415,42;482,412,42;497,416,42;505,416,42;519,415,42;527,416,42;533,410,40;547,407,38;560,406,37;569,408,34;577,412,34;587,410,34;603,417,34;608,409,34;623,407,32;635,408,32;643,409,31;649,405,29;659,409,28;672,417,25;686,406,23;697,408,23;706,414,22;720,416,21;726,409,20;737,409,20;750,411,20;761,407,19;772,416,17;778,412,17;788,406,13;801,407,13;814,412,14;824,416,10;830,406,8;129,425,16;146,428,33;154,430,35;163,421,39;176,420,15;183,420,10;194,420,8;207,421,3;218,429,8;227,421,3;240,428,14;253,426,15;261,430,39;272,431,40;279,429,40;293,425,40;298,425,41;311,427,42;324,426,42;331,421,42;346,428,42;360,429,42;364,425,42;377,429,42;387,430,42;398,424,42;409,424,42;424,420,42;429,421,42;442,421,42;448,425,42;463,429,41;472,423,41;482,430,41;491,420,42;507,425,41;512,421,42;529,428,42;532,427,42;544,425,43;558,420,38;572,424,34;575,429,34;586,420,34;601,425,34;614,429,34;618,420,32;632,425,31;641,430,31;650,427,29;660,430,28;678,427,25;683,428,25;699,429,23;702,426,23;713,426,23;731,430,20;736,426,20;747,422,20;761,428,19;768,425,18;782,428,17;790,421,13;798,422,13;815,425,14;824,424,10;832,422,8;848,427,7;130,442,7;144,441,19;156,441,35;168,445,19;174,442,14;185,439,8;195,442,8;206,438,8;221,443,35;230,444,40;238,442,40;247,438,40;257,443,42;274,438,42;280,435,42;289,441,42;306,435,42;311,443,42;321,444,42;333,440,42;342,437,42;355,437,42;368,434,42;378,443,41;386,436,41;395,435,41;411,441,41;415,439,41;431,438,41;437,439,41;450,445,36;461,445,36;475,441,36;480,443,41;490,441,41;501,435,41;514,436,42;530,441,42;539,445,42;549,442,43;557,443,38;569,436,34;579,439,34;589,442,34;601,441,34;613,444,32;618,436,32;628,436,32;646,438,29;652,439,29;664,437,27;676,438,25;688,443,25;691,440,25;702,444,23;713,437,22;729,441,21;739,439,21;749,436,20;759,437,19;771,435,18;777,436,18;791,441,13;797,446,13;815,438,14;820,444,14;837,436,8;846,444,1;136,451,14;140,450,15;152,459,33;168,454,15;172,453,14;184,456,14;198,457,39;206,454,40;217,453,40;228,456,42;241,452,42;250,450,42;256,453,42;269,449,42;278,453,42;296,458,41;299,452,42;312,452,42;321,455,41;337,453,41;342,450,41;351,457,36;364,457,36;379,449,36;385,452,36;400,457,16;407,454,16;418,454,16;432,452,36;443,459,41;452,460,16;465,451,16;477,451,36;486,450,41;492,454,41;507,456,41;512,459,41;529,454,42;532,452,42;545,453,43;561,455,34;571,449,34;576,457,32;588,451,34;596,449,34;610,455,32;620,455,32;630,449,31;644,452,29;653,453,29;661,449,27;672,452,25;681,449,23;695,449,23;709,453,23;716,455,22;723,450,22;740,455,21;748,453,20;761,454,19;772,458,18;784,457,17;792,454,13;802,455,13;812,458,15;826,449,14;835,456,10;845,459,8;139,468,15;153,474,33;162,469,33;172,472,15;186,471,40;195,473,42;203,466,42;220,473,42;231,466,42;235,471,42;251,464,42;264,469,41;267,468,41;280,464,41;295,474,36;299,468,36;311,471,36;320,467,36;334,468,16;344,470,7;359,474,7;370,473,7;375,466,7;387,470,36;399,467,7;413,467,7;415,464,7;427,471,7;443,463,36;449,466,16;464,473,7;470,464,7;487,474,42;495,468,36;506,472,41;515,466,41;526,471,42;535,470,42;544,474,43;555,466,35;572,474,30;582,473,30;592,472,31;600,464,32;612,473,32;624,463,32;628,471,31;642,473,29;657,468,28;665,471,27;676,467,25;686,464,25;699,471,25;708,468,25;714,468,25;729,469,22;734,463,22;747,466,21;757,466,20;769,471,18;784,471,17;787,473,17;802,471,13;813,467,15;821,464,14;835,464,10;845,473,8;856,470,0;146,488,19;157,489,35;164,478,35;176,485,40;189,484,42;195,477,42;210,485,42;222,484,42;231,486,43;243,483,41;253,482,36;256,481,36;269,489,7;280,481,16;294,479,16;301,482,7;310,484,7;323,487,7;333,489,7;342,484,7;353,478,7;365,488,7;375,483,7;388,480,45;398,478,7;407,481,7;422,486,7;432,484,36;444,486,44;447,479,36;464,487,7;477,486,41;480,484,45;495,484,43;501,489,47;515,480,42;530,482,43;532,485,43;545,480,43;556,484,33;566,485,30;582,489,29;592,488,29;598,487,29;607,484,31;617,479,31;635,479,31;644,483,29;649,487,29;660,488,29;677,483,27;684,478,25;697,478,25;706,488,25;718,479,23;729,485,23;736,486,22;749,482,21;759,481,20;768,488,20;779,486,18;790,480,17;797,488,18;814,489,15;823,478,14;830,478,14;845,485,8;858,481,10;141,494,19;151,492,33;164,497,39;174,503,39;184,501,42;197,493,42;203,499,42;221,492,43;230,494,43;240,501,7;251,495,7;257,503,7;274,502,7;282,492,7;291,502,7;299,495,7;309,502,7;323,493,7;333,494,7;344,499,7;357,493,7;367,492,7;376,501,44;385,501,47;396,496,44;411,492,7;420,498,44;432,503,47;442,494,44;449,497,47;460,498,44;469,500,44;482,492,44;490,503,47;507,502,47;514,503,47;523,500,47;540,494,44;542,493,43;554,501,23;569,497,27;575,499,29;586,493,29;601,499,29;613,501,29;618,495,31;629,497,31;638,502,31;654,501,29;663,502,29;677,501,27;687,494,27;694,492,27;708,497,25;721,495,23;727,502,23;742,501,21;752,502,21;757,499,20;766,500,20;784,498,18;788,498,18;798,497,18;808,497,13;825,500,14;836,497,14;843,492,10;857,498,8;143,508,16;154,507,35;161,507,39;175,508,39;189,513,42;199,513,42;204,509,42;220,513,43;229,514,43;235,509,7;249,516,7;264,513,7;269,507,16;282,511,7;296,509,7;300,506,7;309,516,43;327,508,45;330,513,44;343,513,46;359,515,47;364,513,47;375,515,44;385,516,45;400,517,47;407,517,47;420,509,47;431,510,47;437,507,47;452,509,47;458,515,47;469,515,47;481,510,47;497,516,47;507,518,47;516,517,47;526,513,47;535,511,44;547,509,28;558,516,23;570,509,26;575,510,27;589,516,28;600,512,28;611,513,29;622,513,29;632,509,31;639,511,31;656,517,29;662,513,29;674,511,28;682,515,28;692,509,28;704,509,27;714,507,25;727,508,23;739,513,23;749,512,21;760,510,21;769,514,20;778,515,19;792,517,18;802,513,18;814,510,13;822,511,15;835,515,14;841,517,14;859,512,8;158,528,35;164,522,35;171,527,35;188,528,42;199,526,42;209,528,43;219,527,43;230,527,43;235,528,41;251,526,7;264,526,41;268,527,41;280,523,42;295,523,43;304,523,45;313,532,46;320,531,46;330,532,45;348,526,45;357,526,45;363,525,45;376,531,45;384,527,45;398,527,45;411,528,47;418,532,47;431,524,47;441,531,47;447,528,47;462,524,47;469,523,47;482,526,47;494,524,47;505,526,47;517,530,47;523,532,47;536,525,47;545,529,26;557,529,23;566,531,25;577,531,27;589,525,28;600,527,28;611,527,28;625,529,28;628,532,29;638,521,29;656,524,29;659,523,29;674,530,28;681,523,28;691,521,28;704,526,25;720,528,25;730,527,25;741,528,23;746,525,23;759,522,21;773,526,20;778,526,20;793,524,18;802,522,18;810,523,13;823,529,15;831,529,14;845,529,14;859,524,8;869,526,0;154,537,33;161,543,35;172,535,35;182,541,40;194,538,42;209,540,43;215,543,43;232,542,43;238,541,42;251,545,41;262,538,42;273,536,42;278,541,42;289,542,43;301,546,45;313,544,46;328,540,45;337,541,45;344,537,45;357,546,47;368,539,45;377,539,45;387,544,45;394,541,45;409,537,47;421,538,47;429,538,47;441,540,47;453,540,47;464,541,47;469,541,47;481,539,47;497,541,47;506,537,47;516,536,47;523,537,47;532,546,41;551,539,21;553,544,21;569,536,25;581,536,27;587,544,27;602,538,28;610,544,27;622,541,28;629,536,28;640,541,29;654,540,29;665,542,29;675,540,29;688,541,28;699,546,27;709,544,25;718,541,25;725,536,25;739,538,23;749,541,23;760,540,23;767,539,21;782,545,21;789,539,19;801,540,18;813,544,18;825,544,15;835,546,15;843,540,14;856,539,10;868,540,0;154,555,26;163,550,35;173,555,33;190,551,42;200,561,42;209,553,43;214,560,43;225,553,43;243,557,43;252,559,43;257,555,43;267,554,45;281,559,45;290,557,45;299,552,45;309,556,45;324,558,47;334,560,47;347,556,47;359,552,47;364,556,45;378,561,47;389,550,45;402,555,47;406,558,47;420,559,47;430,552,47;440,555,47;450,556,47;459,552,47;469,550,47;483,558,47;493,560,47;505,557,47;513,560,47;524,559,44;534,560,20;548,552,20;559,551,23;567,554,23;577,554,25;586,554,25;596,559,27;609,558,27;620,561,27;635,558,28;645,560,28;656,554,28;664,550,28;673,553,29;686,550,28;697,550,27;705,555,25;719,557,25;724,557,25;735,557,25;748,561,23;759,553,23;768,561,21;779,552,21;791,557,20;805,550,18;811,558,18;823,557,15;835,551,15;840,552,14;853,552,10;863,551,8;150,570,15;167,566,33;172,572,19;182,566,35;196,567,42;209,570,43;218,568,43;224,573,43;238,573,43;246,569,43;260,566,43;267,575,45;285,575,45;292,572,45;303,569,45;310,571,45;323,572,47;330,567,47;342,573,47;355,567,47;369,570,47;375,568,47;383,565,47;394,575,47;412,570,47;423,570,47;431,565,47;440,571,47;450,571,47;460,571,47;470,570,47;482,570,47;490,567,47;506,566,47;515,575,47;526,572,13;538,575,20;546,568,21;559,564,23;568,567,23;579,572,25;592,570,27;601,565,27;612,575,27;622,570,27;632,569,28;639,566,28;655,570,28;660,571,29;677,571,29;682,575,29;693,570,28;706,566,27;715,566,27;724,564,25;739,572,25;746,575,25;758,569,22;773,571,21;780,573,21;793,567,20;798,572,19;814,571,18;819,573,18;831,573,15;845,571,14;851,568,10;867,565,8;150,583,16;168,586,19;173,579,19;189,588,37;198,581,42;209,578,43;215,582,43;232,579,43;236,587,43;252,581,43;256,588,43;275,589,43;282,579,45;294,586,45;305,587,45;313,590,45;323,583,47;336,587,47;346,589,47;354,589,47;369,582,47;373,585,47;388,589,47;399,587,47;411,580,47;421,583,47;427,582,47;439,587,47;452,582,47;458,587,47;475,588,47;485,579,47;492,584,47;502,588,47;512,579,47;525,579,20;532,585,20;548,585,23;554,585,23;568,582,23;576,580,25;589,583,25;600,586,27;608,585,27;619,587,27;629,585,28;644,588,28;653,589,29;668,587,29;673,581,29;686,580,28;693,579,28;707,583,27;720,588,25;727,582,25;736,579,25;745,588,25;757,578,23;774,583,23;783,584,21;795,579,20;801,586,20;808,589,19;821,586,18;830,579,15;840,587,15;858,589,14;865,579,8;878,584,0;156,600,7;165,595,19;172,594,19;185,596,19;200,593,42;209,594,43;214,603,43;226,600,43;240,597,43;248,594,43;262,597,43;272,602,43;278,598,43;291,604,43;304,595,45;313,593,45;324,594,47;331,599,47;345,595,47;356,596,47;368,593,47;380,598,47;385,596,47;399,594,47;412,595,47;419,594,47;430,604,47;438,595,47;452,600,47;459,595,47;473,596,47;479,601,47;497,602,47;507,595,45;513,600,20;526,600,20;537,595,20;544,594,23;554,599,23;564,603,23;582,594,25;593,600,27;596,597,27;609,596,27;617,596,27;627,598,28;642,595,28;656,603,29;663,602,29;673,601,29;687,597,29;697,597,28;703,598,28;713,601,27;725,599,27;740,600,25;752,601,24;761,601,23;771,603,23;781,600,22;791,599,21;805,596,19;809,599,19;821,601,18;834,593,15;841,600,15;854,601,14;865,594,10;877,604,16;161,614,19;176,614,19;186,613,15;201,617,42;206,617,42;219,616,43;232,608,43;236,610,43;252,618,43;258,613,43;274,616,43;282,617,43;296,608,45;306,611,45;314,616,45;322,611,47;338,616,47;349,608,47;357,616,47;370,616,47;375,608,47;385,610,47;399,611,47;406,608,47;421,617,47;427,613,47;445,611,47;451,617,47;458,617,47;475,616,47;482,613,47;497,608,47;501,615,45;519,609,17;523,612,20;539,614,23;548,608,23;555,614,23;570,608,25;575,611,25;588,611,25;597,608,27;612,618,28;622,618,28;628,614,28;641,617,29;654,614,29;667,618,29;671,612,29;681,614,29;693,615,28;705,607,28;720,609,27;725,613,27;734,616,27;750,609,25;760,609,24;770,608,23;778,612,22;791,615,22;805,611,20;811,610,19;825,611,18;831,609,18;843,617,15;854,617,15;865,614,14;874,612,8;166,623,15;175,625,19;184,626,19;194,628,19;203,624,42;216,624,43;231,630,43;242,623,43;247,625,43;260,631,43;274,632,43;277,622,43;291,627,43;298,626,45;310,632,45;321,625,44;332,631,44;342,627,47;353,624,47;370,630,47;379,626,47;391,633,47;399,624,47;405,628,47;419,632,47;434,631,47;438,633,47;452,622,47;459,633,46;475,630,47;484,622,47;497,625,36;507,628,17;515,628,20;529,631,23;535,631,23;544,626,23;556,622,23;567,622,25;582,631,27;589,622,25;598,631,28;609,623,28;620,628,29;628,626,29;643,630,29;652,633,31;661,630,31;670,632,31;685,624,29;698,632,28;703,632,28;720,626,27;730,630,27;738,626,27;747,631,27;761,633,24;766,628,24;782,624,23;787,632,22;804,630,21;811,627,19;825,623,18;835,630,18;844,633,15;856,632,15;863,626,14;874,627,10;167,647,15;179,646,15;190,644,15;198,637,19;206,642,41;214,646,42;227,639,43;235,642,43;248,647,43;261,641,43;268,637,43;283,643,43;292,642,43;302,646,45;309,639,45;326,640,44;333,641,47;343,645,47;352,642,47;368,640,47;379,640,47;388,637,47;397,642,47;410,641,47;415,642,47;433,639,46;438,643,46;449,637,46;458,643,45;476,645,47;484,646,42;497,639,13;503,647,20;519,643,22;527,640,23;533,640,25;544,643,25;559,643,25;571,636,27;576,637,27;588,647,29;599,645,29;608,640,29;624,639,31;634,643,31;644,636,29;652,647,31;662,639,31;678,643,31;686,642,29;696,641,29;704,639,28;714,644,28;724,637,27;738,647,27;751,644,27;761,638,24;770,636,23;780,636,23;788,637,22;800,642,21;810,637,19;819,647,19;837,647,18;841,638,15;858,636,15;862,644,15;880,647,14;889,640,0;167,661,7;179,662,15;188,660,15;198,655,14;208,661,37;218,651,42;228,660,42;241,656,43;253,659,43;258,659,43;274,651,43;285,655,43;295,651,43;301,654,45;311,658,45;326,658,44;338,652,47;343,655,47;358,659,47;370,661,47;377,659,47;390,656,47;400,660,47;411,652,47;415,659,47;433,653,46;443,659,45;448,652,45;463,658,16;469,661,36;481,660,12;497,652,20;506,657,21;518,656,23;525,653,25;539,654,25;550,651,25;561,651,27;570,661,29;577,657,29;588,651,29;603,656,31;613,651,31;618,653,31;634,651,31;638,655,31;652,660,31;666,653,31;676,655,31;687,658,29;692,656,29;705,656,28;717,658,28;726,656,27;741,658,27;746,652,27;757,661,25;769,661,25;784,659,22;790,659,23;801,661,21;812,658,19;824,658,19;831,657,18;843,658,18;857,653,15;864,653,15;880,656,14;886,662,16;178,675,15;186,666,15;195,666,14;206,670,15;217,676,42;228,667,42;236,673,42;250,670,43;260,670,43;272,672,43;277,671,43;290,672,43;302,674,45;317,673,45;325,671,45;331,673,44;342,669,44;356,668,44;369,671,47;381,665,47;387,669,47;399,672,47;409,676,43;419,669,42;432,671,7;439,676,7;449,666,41;462,675,41;475,674,17;484,671,19;492,667,20;504,674,23;515,676,26;528,671,26;537,670,30;550,674,29;555,675,29;569,669,29;581,670,31;591,671,31;601,675,32;614,670,32;620,673,32;633,666,31;642,668,31;654,667,31;662,668,31;672,671,31;688,672,29;697,674,29;705,670,29;718,667,28;729,675,27;741,666,27;752,667,25;756,672,25;768,667,25;781,671,23;791,671,23;802,674,21;814,673,20;825,670,19;834,666,18;840,670,18;856,668,15;869,668,14;876,670,14;890,667,0;173,687,36;185,683,15;193,690,15;206,686,14;215,690,19;225,687,42;235,685,42;248,690,43;260,689,43;267,682,43;285,684,43;288,682,43;301,685,43;312,683,45;324,685,45;332,685,44;346,686,45;358,685,45;364,690,45;374,683,45;387,684,45;396,689,43;407,686,0;420,681,7;429,681,7;441,688,16;454,690,40;458,685,36;474,684,19;487,685,23;497,680,23;503,687,26;518,685,27;528,688,30;535,687,30;547,681,30;561,689,31;571,682,31;581,680,31;589,683,32;600,684,32;611,684,32;623,687,32;630,682,32;640,683,32;652,685,31;666,691,31;672,683,31;685,679,31;696,680,29;707,686,29;716,691,29;726,679,27;734,682,27;750,688,27;758,689,27;767,682,25;781,685,25;793,683,23;805,687,21;814,686,20;820,686,20;837,679,19;842,683,18;852,688,15;866,681,15;877,689,14;883,680,10;176,704,15;186,700,15;196,700,15;210,701,10;220,699,19;231,703,42;239,697,42;248,705,42;261,695,43;271,699,43;282,697,41;295,699,41;305,697,41;316,700,42;324,699,43;338,700,45;345,698,47;355,697,41;366,697,0;373,698,0;383,701,0;395,704,7;407,697,7;420,697,7;432,697,16;444,694,36;447,704,12;463,697,20;474,698,26;483,697,26;494,701,27;507,697,26;515,700,30;529,699,30;539,704,30;546,698,30;561,700,30;568,703,32;579,700,32;590,697,32;599,694,32;612,703,32;623,705,32;634,695,32;641,704,32;649,704,32;666,695,31;672,702,31;686,694,31;696,696,29;709,700,29;712,698,29;723,704,28;741,702,27;744,705,28;757,701,27;772,700,25;777,697,25;793,695,23;800,704,23;811,695,21;824,698,20;836,698,19;847,703,18;852,700,18;865,695,15;879,698,14;887,694,10;901,705,0;187,710,15;198,714,14;207,711,14;215,718,10;229,717,35;241,713,42;250,712,42;261,713,42;273,712,0;280,709,0;288,711,0;298,713,42;312,718,0;320,720,0;331,718,0;344,711,0;357,712,0;362,710,0;378,716,7;392,711,7;400,712,41;409,711,16;419,719,41;428,713,41;444,713,17;454,714,23;460,716,25;474,713,28;487,709,30;497,716,30;506,714,32;517,709,30;527,718,32;535,717,32;548,714,32;560,714,32;565,714,32;581,710,32;589,718,34;596,718,34;609,712,32;623,715,34;630,710,32;642,718,32;657,716,32;665,716,32;678,710,32;682,718,32;691,714,31;705,719,29;718,711,29;723,714,28;738,714,27;749,709,27;758,718,27;768,710,25;777,719,25;794,713,23;800,712,22;815,719,22;826,718,21;835,709,19;848,710,18;857,712,18;861,716,13;874,718,15;884,716,14;896,709,0;184,726,14;199,731,14;211,724,14;215,727,14;227,725,10;241,723,42;250,724,42;258,726,42;270,733,43;283,728,0;296,725,7;300,730,0;315,731,7;324,731,0;333,734,7;347,732,7;356,733,7;366,734,7;376,734,7;386,729,16;399,729,36;412,732,41;417,731,15;430,727,13;437,733,23;455,731,30;462,724,28;471,726,32;479,727,32;492,727,32;501,724,32;519,729,34;523,728,34;535,728,34;544,731,34;561,730,34;572,732,34;579,729,34;591,727,34;596,728,34;613,730,34;617,732,34;628,729,34;639,726,32;651,730,32;665,733,32;674,723,32;681,724,32;692,725,31;704,724,31;719,727,28;727,732,28;735,728,28;744,728,27;763,729,25;768,730,24;780,728,24;792,731,23;805,734,22;816,732,22;824,732,21;831,725,20;847,728,18;850,731,18;862,726,13;879,725,15;889,726,14;899,727,16;186,745,15;198,739,14;208,739,14;215,746,15;225,742,14;236,744,10;247,741,42;264,742,42;271,737,43;279,738,7;293,739,7;300,739,7;315,745,7;322,741,7;332,743,7;346,739,7;353,744,7;364,745,16;374,738,16;384,747,41;398,737,41;407,744,12;417,747,19;426,743,26;441,739,26;455,743,32;459,746,32;468,745,32;486,744,32;490,738,32;507,747,34;513,748,34;528,738,34;539,737,34;545,739,34;555,743,34;564,748,34;576,745,34;588,748,34;600,743,34;613,743,34;621,739,34;634,744,34;642,748,34;653,746,32;661,741,32;675,740,32;689,748,31;697,745,29;704,746,29;720,742,28;728,745,28;736,738,28;746,743,27;760,747,25;768,739,25;780,739,24;789,743,24;803,738,23;809,742,23;823,739,21;835,743,20;848,748,18;856,738,18;865,740,13;874,738,15;888,745,14;895,740,10;190,758,14;198,754,15;211,760,15;218,753,15;228,752,14;236,760,14;246,754,11;259,763,14;268,756,42;282,752,36;292,752,7;301,755,16;317,756,16;322,755,16;333,753,16;343,759,41;354,754,16;362,760,41;375,755,41;390,763,19;398,752,17;412,760,30;415,755,33;433,757,32;438,763,32;449,753,32;463,763,34;474,752,34;479,754,34;495,762,34;501,759,34;516,752,34;529,755,34;535,761,37;547,759,37;554,759,37;565,761,37;581,759,34;590,763,34;603,760,34;609,752,34;625,752,34;628,758,34;646,757,32;650,752,32;661,756,32;673,755,32;688,763,31;699,754,29;708,753,29;716,757,28;726,760,28;735,761,27;751,759,25;755,753,25;772,762,24;778,759,24;793,761,23;798,754,23;808,759,23;821,759,22;830,759,20;842,756,19;855,762,18;862,760,18;872,753,13;888,752,14;900,762,8;905,760,8;198,777,15;207,770,15;221,769,15;232,770,15;238,775,15;252,768,10;261,777,14;270,772,8;283,774,40;291,770,41;300,773,41;312,775,41;320,775,41;331,776,41;348,770,41;352,768,41;364,777,19;379,766,18;383,772,33;398,772,33;412,775,32;416,777,32;430,771,32;438,769,34;448,769,34;462,769,34;470,767,34;479,776,37;493,771,37;501,777,37;511,775,37;522,769,37;536,771,37;548,772,37;559,767,37;566,769,37;578,771,34;586,767,34;596,766,34;612,777,34;622,768,34;633,772,34;640,775,32;651,769,32;660,769,32;678,771,31;687,771,31;693,770,29;706,769,29;717,766,28;726,767,28;738,772,27;752,776,25;762,771,24;768,776,24;777,770,24;787,775,24;804,777,23;809,775,22;824,772,21;833,775,20;844,777,19;858,770,18;865,771,18;879,776,13;885,770,15;895,773,10;909,773,8;197,788,14;203,786,15;219,789,19;231,783,15;242,791,19;250,790,19;257,782,15;268,786,15;285,784,10;296,790,13;299,781,11;317,786,12;326,790,19;333,780,9;348,791,33;355,788,26;362,791,32;378,792,34;389,784,32;395,786,34;412,786,34;420,783,34;427,783,34;439,786,34;455,783,34;459,789,34;476,783,37;481,785,37;490,781,37;505,783,38;513,790,38;525,787,38;537,789,38;550,791,38;554,789,38;564,782,37;576,782,37;586,783,34;602,789,34;610,787,34;623,787,34;628,786,34;640,786,32;657,783,32;662,787,32;675,784,31;684,786,31;699,781,29;709,787,28;720,785,27;728,781,27;735,788,27;747,786,25;763,787,24;771,787,24;778,792,24;790,781,24;801,785,23;810,785,22;819,791,22;833,784,20;844,787,19;854,790,18;865,791,18;878,788,18;883,788,15;901,790,14;904,784,14;192,802,0;210,803,15;219,801,15;230,801,15;241,796,19;249,802,19;256,801,26;274,796,19;283,803,26;295,806,26;304,802,26;313,800,26;325,799,33;337,801,33;344,801,32;357,804,34;369,803,34;375,795,34;384,796,34;398,796,34;408,803,37;419,805,37;429,800,37;439,796,37;452,796,37;459,798,37;474,806,38;481,797,38;498,801,38;507,806,38;516,798,38;530,805,38;532,806,38;548,797,38;557,798,38;570,799,37;575,805,37;588,797,37;601,796,34;611,800,34;618,806,34;633,795,32;646,802,32;656,804,31;661,798,31;671,804,31;688,801,29;697,806,29;706,800,28;715,806,27;724,797,27;741,795,25;746,801,25;757,799,25;766,802,24;777,798,24;787,803,24;799,801,22;808,801,22;821,805,21;831,798,20;847,795,19;854,800,18;863,797,18;876,795,13;882,798,13;896,798,14;909,799,14;919,801,0;198,820,16;208,817,15;218,810,19;231,815,19;235,818,19;249,820,33;259,815,33;274,820,33;284,814,33;291,818,33;306,814,33;315,816,35;324,812,34;333,812,34;349,809,34;353,811,34;369,817,37;375,810,37;389,818,37;399,817,37;410,809,37;422,819,38;427,814,37;445,820,38;454,819,38;459,819,38;475,811,38;486,818,38;497,819,38;501,811,38;517,811,38;524,818,38;539,814,38;546,817,38;561,816,37;567,812,37;576,816,37;591,812,34;602,816,34;611,815,34;620,809,34;632,817,32;645,820,31;654,811,31;666,814,29;678,820,29;681,810,29;691,817,29;706,816,28;715,816,28;724,811,27;740,812,27;745,817,25;763,820,24;773,817,24;776,811,24;792,815,24;804,809,22;813,810,21;825,810,20;833,818,20;848,818,19;857,813,18;866,815,18;876,816,18;886,813,15;899,817,14;912,820,10;921,810,0;196,829,0;209,834,15;215,824,36;231,835,36;237,830,33;248,828,33;261,832,33;274,828,33;281,829,33;296,829,35;306,835,37;309,832,34;320,829,37;335,824,37;346,832,37;354,830,37;365,825,37;375,834,38;389,830,38;401,833,38;411,828,38;420,827,38;426,834,38;437,828,38;454,827,38;465,824,38;469,829,38;484,833,38;497,833,38;502,835,38;511,829,38;524,824,38;534,835,38;551,827,38;562,832,37;564,830,37;576,827,37;591,826,34;598,824,34;609,827,34;618,825,34;631,824,32;646,826,31;652,824,31;666,826,29;670,828,29;688,834,27;695,830,28;702,834,27;719,826,27;730,825,25;738,827,25;749,826,25;759,826,25;765,825,24;783,829,24;791,831,22;799,826,23;811,832,21;825,829,20;834,826,20;848,831,19;857,828,18;866,832,18;876,832,18;884,833,13;895,829,14;905,828,14;921,824,16;204,844,15;219,846,19;230,846,36;240,840,33;250,841,33;256,844,33;275,843,35;284,845,35;288,844,35;307,845,37;311,848,37;325,849,37;337,845,37;345,844,38;354,848,38;363,849,38;375,843,38;388,842,38;399,839,38;412,839,38;422,848,38;432,847,38;438,844,38;447,847,40;464,840,38;472,839,38;484,846,40;490,845,38;507,840,38;518,841,38;521,839,38;538,840,38;550,843,37;554,847,37;566,839,37;574,841,34;589,844,34;600,839,34;606,848,32;620,846,32;635,845,30;644,840,31;650,844,29;668,849,29;672,845,29;683,842,27;693,849,27;705,843,27;713,848,25;724,848,25;736,841,25;744,842,24;763,842,22;768,847,22;778,847,22;795,848,22;798,847,22;814,847,21;823,839,20;835,845,20;844,847,20;852,842,19;866,848,18;880,848,18;884,843,18;897,843,15;904,842,14;922,842,10;932,848,0;207,863,14;222,852,19;229,863,33;237,857,35;246,863,35;261,859,35;272,863,35;281,859,35;291,856,35;307,860,37;313,853,37;325,853,38;334,855,38;344,855,38;353,857,38;363,855,38;379,854,38;390,857,38;396,861,40;408,857,40;415,854,40;434,858,40;440,859,40;448,854,40;465,860,40;471,862,40;481,858,40;496,862,38;502,864,38;512,855,38;526,859,38;536,858,38;549,855,37;557,860,37;571,855,34;577,858,34;587,858,34;603,855,32;613,863,30;621,856,32;628,859,30;645,857,29;651,862,27;661,859,27;676,858,27;683,859,27;694,860,27;708,862,25;719,854,25;725,860,25;739,863,24;748,853,24;755,853,24;770,856,22;776,863,22;787,856,22;804,860,21;810,863,21;822,862,21;833,860,20;848,853,20;855,859,18;869,859,18;874,854,18;887,854,13;896,863,15;905,855,14;920,858,14;932,856,7;209,872,15;222,877,19;226,871,19;239,872,35;250,875,35;257,874,35;273,872,39;279,870,39;293,868,39;300,870,38;315,875,38;324,868,38;333,867,38;349,872,40;358,870,40;364,868,40;376,875,40;388,871,40;395,870,40;411,869,40;423,876,40;427,867,40;443,867,40;453,873,40;461,873,40;468,875,40;486,867,40;492,876,38;502,868,38;517,878,38;530,869,38;533,867,38;543,871,37;561,876,34;565,871,34;579,869,34;585,869,32;598,867,32;614,878,30;621,872,30;632,876,29;641,877,29;657,870,27;664,878,27;672,878,27;685,875,25;692,871,25;707,869,25;720,871,25;728,876,24;736,875,24;750,876,24;757,871,22;770,872,22;780,873,22;793,868,22;799,868,22;812,869,21;826,869,20;833,876,20;842,868,18;852,875,17;864,878,18;873,870,18;886,871,18;895,868,15;908,875,14;917,878,14;930,871,10;938,870,0;204,887,14;218,890,15;225,882,19;242,885,33;251,891,35;258,883,35;273,885,39;281,881,39;293,886,40;300,883,40;317,892,40;322,885,40;333,885,40;344,892,40;351,885,40;367,888,40;375,890,40;387,883,40;402,884,40;410,892,40;416,890,40;432,885,40;444,883,40;451,893,40;462,891,40;472,889,40;483,889,38;496,889,38;506,884,38;516,890,38;528,883,37;536,881,37;551,889,34;555,888,34;566,888,34;581,891,32;593,889,32;600,887,30;607,882,30;624,892,27;634,883,29;643,883,27;651,890,27;667,881,27;676,889,25;686,883,25;694,890,25;703,883,25;716,883,22;725,883,22;735,882,24;748,885,24;756,883,22;769,882,22;778,882,22;793,883,22;801,883,22;814,892,21;824,882,20;831,883,20;847,882,20;857,890,17;868,886,17;875,885,17;888,887,17;899,886,13;910,888,14;916,886,14;927,892,14;936,886,10;206,903,10;214,903,14;225,899,15;237,896,19;254,896,35;263,904,37;274,902,39;282,901,38;292,899,40;300,902,40;316,907,40;327,903,40;332,902,40;342,906,40;358,900,40;365,906,40;376,897,40;389,900,40;395,906,40;406,898,40;420,899,40;428,901,40;444,902,40;451,905,40;465,906,40;468,905,38;485,904,38;496,903,38;502,906,38;517,898,37;526,898,37;534,903,34;544,896,34;558,903,34;571,896,32;577,897,32;593,905,30;597,901,30;612,903,29;621,902,27;629,896,29;639,901,27;650,906,27;662,896,27;675,903,25;687,901,25;699,903,24;710,905,22;715,901,22;725,903,22;737,901,22;747,898,22;760,904,22;768,897,22;781,903,22;791,905,21;805,904,21;813,906,21;823,902,20;831,899,20;843,899,20;853,898,17;862,902,17;875,905,17;888,906,17;900,897,13;909,906,15;915,897,14;925,898,14;943,906,10;947,896,0;204,920,10;216,917,15;227,915,15;240,921,19;246,915,26;262,919,35;272,913,37;277,913,37;292,920,38;303,917,40;312,919,40;328,916,40;336,916,40;343,921,40;352,915,40;370,917,40;376,912,40;386,919,40;400,917,40;412,914,40;417,917,40;434,918,40;444,920,40;447,917,40;460,918,38;475,919,38;480,914,38;491,920,37;506,917,37;515,919,34;525,912,34;540,919,34;547,917,32;555,913,32;564,918,32;581,913,30;587,915,30;598,919,29;608,913,27;620,920,27;633,911,27;639,911,27;654,918,25;661,913,25;677,911,25;687,920,24;697,914,24;708,921,22;717,917,22;728,921,22;742,918,22;748,911,22;759,915,22;771,916,21;778,912,21;793,917,22;804,912,21;812,911,21;820,914,20;831,921,20;841,916,20;851,920,17;862,920,17;874,914,17;883,917,17;893,918,13;908,913,13;919,918,14;925,921,14;943,919,10;954,914,0;193,929,0;211,932,14;214,933,14;231,930,15;240,935,19;249,934,26;261,934,33;274,926,35;279,931,35;291,928,37;298,930,38;317,929,40;321,929,40;335,925,40;342,931,40;354,932,40;363,925,40;380,933,40;389,931,40;395,926,40;408,932,40;419,930,40;426,935,40;438,929,38;454,935,38;461,930,38;475,930,37;480,927,38;492,925,37;500,935,34;518,934,34;524,928,34;540,925,32;546,929,32;559,932,30;572,936,30;579,935,30;590,927,30;600,928,27;614,934,27;618,932,25;633,933,25;639,931,25;649,929,25;662,929,25;673,930,24;681,931,24;692,933,24;702,930,22;712,933,22;731,933,22;737,930,22;751,925,22;758,930,21;767,930,21;779,926,21;792,930,22;798,931,21;810,931,20;821,933,20;834,925,20;842,933,17;853,933,17;868,935,17;878,929,17;886,925,17;895,927,17;910,934,13;919,933,13;928,932,14;938,925,10;950,935,10;961,935,14;195,942,8;204,944,10;216,940,14;227,950,15;241,944,19;247,945,19;259,946,26;269,946,33;284,942,35;290,945,35;303,949,37;316,944,38;324,948,38;335,940,40;344,940,40;357,948,40;367,940,40;376,939,40;389,948,40;396,947,40;405,941,40;423,941,38;431,950,38;443,944,38;451,944,38;459,948,37;473,948,37;483,942,37;492,940,34;506,945,34;514,950,32;524,943,32;534,942,32;545,945,30;557,944,30;571,943,30;579,945,27;593,946,27;603,943,25;608,941,25;624,940,25;630,949,24;638,947,24;652,941,24;667,949,24;672,940,24;685,940,22;699,943,22;704,940,22;716,945,22;724,947,21;738,948,20;752,949,21;758,943,21;771,944,21;780,942,21;788,940,22;803,949,20;816,942,20;820,940,20;830,948,20;843,943,17;852,947,17;862,950,17;872,950,17;886,944,17;897,942,13;911,945,13;919,949,13;930,949,14;936,942,14;948,945,10;959,949,10;194,958,8;206,957,10;219,959,14;231,957,15;242,963,15;249,964,19;264,956,26;271,963,26;279,963,26;290,963,33;301,964,33;316,958,37;320,960,37;335,957,38;349,958,38;356,956,38;368,959,38;374,964,38;386,955,38;400,958,38;411,958,38;420,962,37;433,955,38;437,959,37;448,962,34;460,957,34;469,956,34;482,956,34;491,957,32;506,955,32;515,961,30;521,963,30;538,956,30;543,954,30;560,954,27;569,960,25;580,958,25;589,959,25;602,954,25;608,959,24;620,960,23;631,964,22;640,964,22;649,963,22;660,957,22;673,964,22;682,959,22;698,959,22;708,965,22;719,956,21;726,960,21;740,965,20;751,962,20;760,962,20;773,963,20;777,956,20;790,964,22;800,963,20;810,961,20;826,965,20;834,960,17;841,963,17;852,955,17;868,959,17;875,956,17;890,961,13;900,958,13;907,959,13;915,954,13;930,957,14;942,962,14;951,960,10;958,960,10;973,956,0;196,969,8;208,973,10;215,976,14;231,970,14;235,974,15;253,969,19;263,975,19;272,968,26;280,968,26;296,979,26;304,975,33;315,969,35;328,972,34;334,968,37;341,978,34;353,974,37;368,976,37;376,976,37;390,970,37;397,974,37;410,974,37;415,971,37;429,978,34;442,971,34;452,971,34;466,976,32;476,972,32;480,977,30;491,978,30;506,978,30;515,975,27;521,971,27;533,968,27;547,968,27;557,970,25;565,977,23;583,975,23;590,970,23;599,978,23;607,972,23;619,970,22;629,976,22;641,979,22;651,976,22;662,977,22;670,979,22;683,976,22;694,968,22;706,969,22;719,970,21;723,974,20;738,975,20;750,968,20;762,977,20;772,968,20;778,970,20;794,971,20;801,970,20;814,969,20;822,976,20;832,970,17;844,970,17;856,977,17;863,968,17;875,968,17;889,979,13;898,974,13;908,972,13;919,975,13;932,971,14;936,973,14;946,971,14;961,978,10;972,979,8;984,979,0;189,986,8;194,990,8;209,987,10;220,990,14;231,982,14;242,992,15;247,992,15;258,992,18;274,992,19;278,984,19;292,985,26;302,993,26;317,984,33;321,991,33;335,982,34;349,984,34;352,992,34;369,983,34;377,993,32;392,993,32;401,993,32;408,990,34;422,992,32;431,992,32;443,993,31;455,992,30;459,986,30;472,982,30;481,992,27;498,988,27;504,983,26;515,993,25;524,990,25;539,987,25;546,990,23;555,986,23;566,983,23;576,992,23;591,987,22;596,988,22;609,989,22;624,986,22;630,992,22;645,990,22;651,993,22;660,994,21;676,983,21;682,991,20;699,983,21;707,992,20;718,993,20;730,984,20;734,992,20;746,992,20;763,987,20;772,985,20;780,984,20;792,984,20;801,982,20;816,989,20;821,985,20;836,988,17;844,983,17;853,988,17;868,985,17;872,988,17;884,983,13;894,988,13;907,985,13;920,983,13;927,988,12;937,993,12;949,987,10;964,988,10;969,988,10;986,992,8";
+
+  function getFacePts(){
+    if(!faceData){
+      faceData=[];
+      var toks=FACE_PTS.split(';');
+      for(var i=0;i<toks.length;i++){
+        var t=toks[i].split(',');
+        faceData.push({u:+t[0]/1000-0.5, v:+t[1]/1000-0.5, c:FACE_PAL[+t[2]]});
+      }
+    }
+    return faceData;
+  }
+
+  function startFx(){
+    clearTimeout(fxT1); clearTimeout(fxT2); clearTimeout(finaleTimer); clearTimeout(restartTimer);
+    parts=[]; rockets=[]; faceParts=[]; faceC=null; faceT=0; faceRel=false;
+    fxOn=true; fxIdle=false; spawnAt=0; pat=0;
+    fxLast=0;
+    document.getElementById('s4').classList.remove('fx-dim');
+    document.getElementById('fwBless').classList.remove('on');
+    xc.clearRect(0,0,W,H);
+    launch();
+    fxT1=setTimeout(function(){ if(fxOn) launch(); }, 420);
+    fxT2=setTimeout(function(){ if(fxOn) launch(); }, 780);
+    finaleTimer=setTimeout(triggerFinale, 2600);
+  }
+  // 压轴：停止普通烟花，单独升一发，绽放后由粒子汇聚成捧腹大笑的奶蛙脸
+  function triggerFinale(){
+    if(curScene!=='s4' || !fxOn) return;
+    fxOn=false;
+    var sc=Math.max(0.72,Math.min(1.55,H/900));
+    rockets.push({
+      finale:true,
+      x:W*0.5, y:H+8, ty:H*0.41,
+      vx:0, vy:-17.5*sc, col:'#ffe0b0'
+    });
+  }
+  function finaleBurst(cx,cy){
+    var pts=getFacePts();
+    var th=Math.min(H*0.68, W*0.74/FACE_ASPECT, 600);
+    if(th<H*0.34) th=H*0.34;
+    var tw=th*FACE_ASPECT;
+    faceC={x:cx, y:cy, w:tw, h:th};
+    faceT=0;
+    faceRel=false;
+    document.getElementById('s4').classList.add('fx-dim');
+    var bless=document.getElementById('fwBless');
+    bless.classList.remove('on');
+    bless.style.top=Math.round(Math.min(H-118, cy+th*0.5+14))+'px';
+    var baseR=Math.max(1.7, tw*0.0052);
+    // 绽放瞬间的金色碎钻与爱心，先炸开再被吸进头像
+    var pal=PAL[(pat++)%PAL.length];
+    for(var j=0;j<46;j++){
+      var an=Math.random()*Math.PI*2, sp=(1.4+Math.random()*4.2)*(tw/560);
+      parts.push({
+        x:cx, y:cy, vx:Math.cos(an)*sp, vy:Math.sin(an)*sp,
+        drag:0.972, grav:0.02, life:1, dec:0.012+Math.random()*0.012,
+        size:1.2+Math.random()*2, col:pal[4],
+        tw:Math.random()*6.28, ts:0.2+Math.random()*0.3
+      });
+    }
+    for(var k=0;k<8;k++){
+      var an2=-Math.PI/2+(Math.random()-.5)*1.9, sp2=1.2+Math.random()*2.4;
+      parts.push({
+        x:cx+(Math.random()-.5)*tw*0.4, y:cy+(Math.random()-.5)*th*0.4,
+        vx:Math.cos(an2)*sp2, vy:Math.sin(an2)*sp2-1,
+        drag:0.985, grav:-0.006, life:1, dec:0.005+Math.random()*0.004,
+        size:11+Math.random()*10, col:pal[Math.floor(Math.random()*4)],
+        tw:Math.random()*6.28, ts:0.15+Math.random()*0.2, heart:true
+      });
+    }
+    // 粒子散开后收拢成大脸
+    for(var i=0;i<pts.length;i++){
+      var q=pts[i];
+      var ang=Math.random()*Math.PI*2;
+      var sp0=(1.6+Math.random()*6.8)*(tw/560);
+      faceParts.push({
+        x:cx, y:cy,
+        vx:Math.cos(ang)*sp0, vy:Math.sin(ang)*sp0,
+        tx:cx+q.u*tw, ty:cy+q.v*th, col:q.c,
+        r:baseR*(0.78+Math.random()*0.5),
+        delay:2+Math.random()*8,
+        age:0, hold:0, life:1, dec:0,
+        tw:Math.random()*6.283, ts:0.12+Math.random()*0.22
+      });
+    }
+  }
+  function launch(){
+    if(!fxOn) return;
+    var sc=Math.max(0.72,Math.min(1.55,H/900));
+    rockets.push({
+      x:W*(0.14+Math.random()*0.72),
+      y:H+8,
+      ty:H*(0.14+Math.random()*0.32),
+      vx:(Math.random()-0.5)*1.2*sc,
+      vy:-(9.6+Math.random()*3)*sc,
+      col:Math.random()<0.5?'#ffd9a8':'#ff9dc0'
+    });
+  }
+  function heartBurst(cx,cy){
+    var pal=PAL[(pat++)%PAL.length];
+    var R=Math.max(70,Math.min(W,H)*(0.12+Math.random()*0.06));
+    var N=64, dur=40;
+    // 心形轮廓星点
+    for(var i=0;i<N;i++){
+      var a=i/N*Math.PI*2;
+      var hx=16*Math.pow(Math.sin(a),3);
+      var hy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+      var u=0.92+Math.random()*0.16;
+      var px=hx/16*R*u, py=hy/16*R*u;
+      parts.push({
+        x:cx, y:cy, vx:px/dur, vy:py/dur,
+        drag:1, grav:0.012, life:1, dec:1/(dur+62+Math.random()*46),
+        size:1.6+Math.random()*1.9, col:pal[i%4],
+        tw:Math.random()*6.28, ts:0.25+Math.random()*0.35
+      });
+    }
+    // 中心迸射的金色碎钻
+    for(var j=0;j<28;j++){
+      var an=Math.random()*Math.PI*2, sp=1.2+Math.random()*3.6;
+      parts.push({
+        x:cx, y:cy, vx:Math.cos(an)*sp, vy:Math.sin(an)*sp,
+        drag:0.975, grav:0.03, life:1, dec:0.012+Math.random()*0.012,
+        size:1+Math.random()*1.6, col:pal[4],
+        tw:Math.random()*6.28, ts:0.2+Math.random()*0.3
+      });
+    }
+    // 向上飘走的小爱心
+    for(var k=0;k<7;k++){
+      var an2=-Math.PI/2+(Math.random()-.5)*1.7, sp2=1.2+Math.random()*2.2;
+      parts.push({
+        x:cx+(Math.random()-.5)*R*0.7, y:cy+(Math.random()-.5)*R*0.5,
+        vx:Math.cos(an2)*sp2, vy:Math.sin(an2)*sp2-1,
+        drag:0.985, grav:-0.006, life:1, dec:0.006+Math.random()*0.005,
+        size:11+Math.random()*11, col:pal[Math.floor(Math.random()*4)],
+        tw:Math.random()*6.28, ts:0.15+Math.random()*0.2, heart:true
+      });
+    }
+    // 奶蛙抽象模式：烟花里混进一群被炸出来的奶蛙
+    if(nwMode){
+      for(var q=0;q<4;q++){
+        parts.push({
+          x:cx+(Math.random()-.5)*R*0.7, y:cy+(Math.random()-.5)*R*0.4,
+          vx:(Math.random()-.5)*1.8, vy:-(0.8+Math.random()*1.5),
+          drag:0.99, grav:-0.014, life:1, dec:0.006+Math.random()*0.004,
+          size:24+Math.random()*16, nw:true,
+          f:Math.floor(Math.random()*NW_FR.length),
+          rot:(Math.random()-.5)*0.5, vr:(Math.random()-.5)*0.05
+        });
+      }
+    }
+  }
+
+  function drawFx(now){
+    requestAnimationFrame(drawFx);
+    if(fxIdle) return;
+    if(!now) now=performance.now();
+    var dt=fxLast?Math.min(3,(now-fxLast)/16.667):1;
+    fxLast=now;
+
+    xc.globalCompositeOperation='destination-out';
+    xc.fillStyle='rgba(0,0,0,0.22)';
+    xc.fillRect(0,0,W,H);
+    xc.globalCompositeOperation='lighter';
+
+    if(fxOn){
+      spawnAt-=dt*16.67;
+      if(spawnAt<=0){
+        launch();
+        if(Math.random()<0.35) setTimeout(function(){ if(fxOn) launch(); }, 280);
+        spawnAt=760+Math.random()*700;
+      }
+    }
+
+    // 火箭
+    for(var r=rockets.length-1;r>=0;r--){
+      var ro=rockets[r];
+      ro.x+=ro.vx*dt; ro.y+=ro.vy*dt;
+      parts.push({
+        x:ro.x, y:ro.y, vx:(Math.random()-.5)*0.6, vy:0.5+Math.random()*0.9,
+        drag:0.97, grav:0.02, life:0.7, dec:0.05,
+        size:1.2+Math.random()*1.4, col:ro.col,
+        tw:Math.random()*6.28, ts:0.3
+      });
+      xc.globalAlpha=0.95;
+      xc.fillStyle='#fff2e0';
+      xc.beginPath(); xc.arc(ro.x,ro.y,2.4,0,6.283); xc.fill();
+      if(ro.y<=ro.ty || ro.vy>-1){
+        rockets.splice(r,1);
+        if(ro.finale) finaleBurst(ro.x,ro.y);
+        else heartBurst(ro.x,ro.y);
+      }
+    }
+
+    // 粒子
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      p.x+=p.vx*dt; p.y+=p.vy*dt;
+      p.vy+=p.grav*dt;
+      if(p.drag!==1){ var d=Math.pow(p.drag,dt); p.vx*=d; p.vy*=d; }
+      p.life-=p.dec*dt;
+      if(p.life<=0){ parts.splice(i,1); continue; }
+      p.tw+=p.ts*dt;
+      var alr=Math.max(0,Math.min(1,p.life));
+      var tw=0.62+0.38*Math.sin(p.tw);
+      xc.globalAlpha=alr*tw;
+      xc.fillStyle=p.col;
+      if(p.nw){
+        if(nwAtlas.complete && nwAtlas.naturalWidth){
+          var fr=NW_FR[p.f||0];
+          var boxS=p.size*1.7, kf=boxS/Math.max(fr[2],fr[3]);
+          var dw=fr[2]*kf, dh=fr[3]*kf;
+          p.rot+=p.vr*dt;
+          xc.globalCompositeOperation='source-over';
+          xc.save();
+          xc.translate(p.x,p.y);
+          xc.rotate(p.rot);
+          xc.globalAlpha=alr;
+          xc.drawImage(nwAtlas, fr[0], fr[1], fr[2], fr[3], -dw/2, -dh/2, dw, dh);
+          xc.restore();
+          xc.globalCompositeOperation='lighter';
+        }else if(nwImg.complete && nwImg.naturalWidth){
+          var nh2=p.size*1.58;
+          p.rot+=p.vr*dt;
+          xc.globalCompositeOperation='source-over';
+          xc.save();
+          xc.translate(p.x,p.y);
+          xc.rotate(p.rot);
+          xc.globalAlpha=alr;
+          xc.drawImage(nwImg, -p.size/2, -nh2/2, p.size, nh2);
+          xc.restore();
+          xc.globalCompositeOperation='lighter';
+        }
+      }else if(p.heart){
+        xc.font=p.size+'px serif';
+        xc.textAlign='center'; xc.textBaseline='middle';
+        xc.fillText('♡',p.x,p.y);
+      }else{
+        xc.beginPath(); xc.arc(p.x,p.y,p.size,0,6.283); xc.fill();
+      }
+    }
+    // 终章：粒子汇聚成捧腹大笑的奶蛙脸
+    if(faceParts.length && faceC){
+      if(faceT>16) document.getElementById('fwBless').classList.add('on');
+      faceT+=dt;
+      // 停留约 2 秒后炸开：全员朝四周飞散并快速熄灭
+      if(!faceRel && faceT>=126){
+        faceRel=true;
+        document.getElementById('fwBless').classList.remove('on');
+        for(var ri=0;ri<faceParts.length;ri++){
+          var rf=faceParts[ri];
+          var dx=rf.x-faceC.x, dy=rf.y-faceC.y;
+          var ra=Math.atan2(dy,dx)+(Math.random()-.5)*0.75;
+          var rs=(2.6+Math.random()*7.2)*(faceC.w/650);
+          rf.vx=Math.cos(ra)*rs;
+          rf.vy=Math.sin(ra)*rs;
+          rf.life=1;
+          rf.dec=0.02+Math.random()*0.024;
+        }
+      }
+      var gf=Math.min(1,faceT/26);
+      if(faceT>126) gf*=Math.max(0,1-(faceT-126)/24);
+      if(gf>0.004){
+        xc.globalCompositeOperation='lighter';
+        xc.save();
+        xc.translate(faceC.x,faceC.y);
+        xc.scale(1,faceC.h/faceC.w);
+        var gradR=faceC.w*0.66;
+        var gg=xc.createRadialGradient(0,0,gradR*0.10,0,0,gradR);
+        gg.addColorStop(0,'rgba(255,214,110,0.08)');
+        gg.addColorStop(0.55,'rgba(255,160,90,0.03)');
+        gg.addColorStop(1,'rgba(255,120,160,0)');
+        xc.globalAlpha=gf;
+        xc.fillStyle=gg;
+        xc.beginPath(); xc.arc(0,0,gradR,0,6.283); xc.fill();
+        xc.restore();
+      }
+      xc.globalCompositeOperation='source-over';
+      for(var fi=faceParts.length-1; fi>=0; fi--){
+        var f=faceParts[fi];
+        f.age+=dt;
+        if(faceRel){
+          // 四散阶段：向外飞散、迅速变淡
+          f.x+=f.vx*dt; f.y+=f.vy*dt;
+          var rd=Math.pow(0.968,dt);
+          f.vx*=rd; f.vy*=rd;
+          f.vy+=0.015*dt;
+          f.life-=f.dec*dt;
+          if(f.life<=0){ faceParts.splice(fi,1); continue; }
+        }else if(f.age<f.delay){
+          f.x+=f.vx*dt; f.y+=f.vy*dt;
+          var fd=Math.pow(0.925,dt);
+          f.vx*=fd; f.vy*=fd;
+          f.vy+=0.03*dt;
+        }else{
+          f.hold+=dt;
+          var pull=1-Math.pow(0.76,dt);
+          var tx2=f.tx+Math.sin(f.age*0.085+f.tw)*1.1;
+          var ty2=f.ty+Math.cos(f.age*0.07+f.tw)*1.1;
+          f.x+=(tx2-f.x)*pull; f.y+=(ty2-f.y)*pull;
+        }
+        f.tw+=f.ts*dt;
+        var twk=0.80+0.20*Math.sin(f.tw);
+        xc.globalAlpha=Math.max(0,Math.min(1,f.life))*twk;
+        xc.fillStyle=f.col;
+        xc.beginPath();
+        xc.arc(f.x, f.y, f.r*(0.82+0.24*Math.sin(f.tw*0.7+1.3)), 0, 6.283);
+        xc.fill();
+      }
+      xc.globalCompositeOperation='lighter';
+    }else if(faceC && !faceParts.length){
+      faceC=null; faceT=0; faceRel=false;
+      document.getElementById('s4').classList.remove('fx-dim');
+      document.getElementById('fwBless').classList.remove('on');
+    }
+    xc.globalAlpha=1;
+
+    if(!fxOn && parts.length===0 && rockets.length===0 && faceParts.length===0){
+      fxIdle=true;
+      xc.clearRect(0,0,W,H);
+      faceC=null; faceT=0;
+      if(curScene==='s4'){
+        clearTimeout(restartTimer);
+        restartTimer=setTimeout(function(){ if(curScene==='s4' && fxIdle) startFx(); }, 1300);
+      }
+    }
+  }
+
+  document.getElementById('again').onclick=function(){ startFx(); };
+
+  /* =====================================================
+     奶蛙抽象模式：挂件 / 气泡 / 提示 / 弹幕
+     ===================================================== */
+  var NW_LINES=['蛙趣～','奶蛙，大有可爱','笑死我了哈哈哈哈','尊嘟假嘟？','让我奶一口','你俩锁死，钥匙我吞了','新年快乐蛙！','绷不住了，这也太甜了','水灵灵地跨年了','已老实，求放过','我勒个豆，好甜','这泼天的爱情','家人们谁懂啊','包的，包在一起的','直接焊死，焊死','建议原地结婚','奶蛙看了都说好','别看我，我只是来捧腹大笑的'];
+  var NW_DM=['蛙趣～','奶蛙，大有可爱','笑死我了哈哈哈哈','水灵灵地跨年了','尊嘟假嘟？','你俩锁死 🔒','新年快乐蛙！','抽象跨年，启动！','这波啊，这波是双向奔赴','奶蛙认证：真爱','已严肃跨年','笑不活了家人们','我不理解但我大受震撼','正在为您表演捧腹大笑','奶蛙申请加入跨年','阴暗爬行路过','哈哈哈哈哈哈哈哈','好甜，甜到掉牙','这糖我先磕为敬','让我看看是谁在跨年'];
+  var NW_LOL=['哈哈哈哈','笑死我了','蛙趣','奶蛙，大有可爱','绷不住了','好甜好甜','已老实','尊嘟假嘟','乐','哈？','嘻','嘿嘿嘿'];
+
+  var toastTimer=0;
+  function toast(txt){
+    var el=document.getElementById('nwToast');
+    el.textContent=txt; el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ el.classList.remove('on'); }, 2200);
+  }
+  var bubbleTimer=0;
+  function speak(txt){
+    var b=document.getElementById('nwBubble');
+    document.getElementById('nwBubbleTx').textContent=txt;
+    b.classList.add('on');
+    placeBubble();
+    clearTimeout(bubbleTimer);
+    bubbleTimer=setTimeout(function(){ b.classList.remove('on'); }, 2600);
+  }
+  function placeBubble(){
+    var b=document.getElementById('nwBubble');
+    var pen=document.getElementById('nwPendant');
+    var r=pen.getBoundingClientRect(), pr=phone.getBoundingClientRect();
+    var bw=b.offsetWidth||220, bh=b.offsetHeight||44;
+    var left=r.left-pr.left-bw+14;
+    var top=r.top-pr.top-bh-6;
+    if(left<10){ left=r.right-pr.left-26; top=r.top-pr.top-bh-6; }
+    if(top<10) top=r.bottom-pr.top-4;
+    left=Math.max(8,Math.min(pr.width-bw-8,left));
+    top=Math.max(8,Math.min(pr.height-bh-8,top));
+    b.style.left=left+'px'; b.style.top=top+'px';
+    b.style.right='auto'; b.style.bottom='auto';
+  }
+  function movePendant(){
+    var pen=document.getElementById('nwPendant');
+    var xs=['2%','82%'], ys=['2%','42%','78%'];
+    pen.style.right=xs[Math.floor(Math.random()*xs.length)];
+    pen.style.bottom=ys[Math.floor(Math.random()*ys.length)];
+  }
+  function setNwMode(on, silent){
+    nwMode=!!on;
+    phone.classList.toggle('nw-on', nwMode);
+    var btn=document.getElementById('nwToggle');
+    btn.classList.toggle('nw-on', nwMode);
+    btn.textContent = nwMode ? '抽象模式：开' : '抽象模式：关';
+    document.getElementById('nwTag').textContent = nwMode ? '抽象奶蛙 · 已上身' : '抽象奶蛙 · 点我';
+    document.querySelector('.s2tip').textContent = nwMode ? '选一个属于你的位置 ♡（奶蛙：选我）' : '选一个属于你的位置 ♡';
+    document.querySelector('.s4tip').textContent = nwMode ? '愿新的一年，奶蛙和喜欢的人都在身边' : '愿新的一年，喜欢的人都在身边';
+    if(!nwMode){
+      var pen=document.getElementById('nwPendant');
+      pen.style.right=''; pen.style.bottom='';
+    }
+    if(!silent){
+      phone.classList.remove('nw-shake'); void phone.offsetWidth; phone.classList.add('nw-shake');
+      toast(nwMode ? '奶蛙抽象模式，全面进化！蛙趣～' : '奶蛙退下了，继续保持浪漫 ♡');
+      if(nwMode){ speak(NW_LINES[Math.floor(Math.random()*NW_LINES.length)]); spawnPeek(); spawnRain(3); }
+    }
+  }
+  document.getElementById('nwToggle').onclick=function(){ setNwMode(!nwMode); };
+  var nwClicks=0;
+  document.getElementById('nwPendant').onclick=function(){
+    if(!nwMode){ setNwMode(true); nwClicks=0; return; }
+    speak(NW_LINES[Math.floor(Math.random()*NW_LINES.length)]);
+    nwClicks++;
+    if(nwClicks%3===0){
+      spawnRain(14); spawnPeek(); spawnPeek();
+      toast('奶蛙大军，空降！哈哈哈哈');
+    }
+  };
+
+  function chaosBox(){ return document.getElementById('nwChaos'); }
+  function spawnRain(n){
+    if(!nwMode) return;
+    var box=chaosBox();
+    if(box.querySelectorAll('.nw-rain').length>18) return;
+    for(var i=0;i<n;i++){
+      var img=document.createElement('img');
+      img.src=NW_SRC; img.className='nw-rain'; img.alt='';
+      var sz=36+Math.random()*44;
+      img.style.width=sz+'px';
+      img.style.left=(Math.random()*94)+'vw';
+      img.style.animationDuration=(3.2+Math.random()*2.8)+'s';
+      img.style.animationDelay=(Math.random()*0.9)+'s';
+      box.appendChild(img);
+      img.addEventListener('animationend', function(){ this.remove(); });
+    }
+  }
+  function spawnPeek(){
+    if(!nwMode) return;
+    var box=chaosBox();
+    if(box.querySelectorAll('.nw-peek').length>6) return;
+    var img=document.createElement('img');
+    img.src=NW_SRC; img.className='nw-peek'; img.alt='';
+    var fromTop=Math.random()<0.35;
+    var sz=64+Math.random()*52;
+    img.style.width=sz+'px';
+    img.style.left=(3+Math.random()*84)+'vw';
+    if(fromTop){ img.style.top='-8px'; img.style.setProperty('--r','180deg'); }
+    else { img.style.bottom='-12px'; img.style.setProperty('--r','0deg'); }
+    box.appendChild(img);
+    img.addEventListener('animationend', function(){ img.remove(); });
+    var lol=document.createElement('span');
+    lol.className='nw-lol';
+    lol.textContent=NW_LOL[Math.floor(Math.random()*NW_LOL.length)];
+    lol.style.left=(6+Math.random()*74)+'vw';
+    lol.style.bottom=fromTop ? (74+Math.random()*12)+'vh' : (14+Math.random()*14)+'vh';
+    lol.style.fontSize=(18+Math.random()*18)+'px';
+    box.appendChild(lol);
+    lol.addEventListener('animationend', function(){ lol.remove(); });
+  }
+  function spawnDm(){
+    var box=document.getElementById('danmaku');
+    if(box.children.length>=18) return;
+    var el=document.createElement('div');
+    el.className='dm';
+    el.textContent=NW_DM[Math.floor(Math.random()*NW_DM.length)];
+    var lanes=[4,11,18,25,70,77,84,91];
+    el.style.top=lanes[Math.floor(Math.random()*lanes.length)]+'%';
+    el.style.fontSize=(16+Math.random()*14)+'px';
+    el.style.animationDuration=(6+Math.random()*4.5)+'s';
+    var cols=['#fff4c8','#ffe08a','#ffd0e2','#ffffff','#ffb3cf','#b9f3ff'];
+    el.style.color=cols[Math.floor(Math.random()*cols.length)];
+    box.appendChild(el);
+    el.addEventListener('animationend', function(){ el.remove(); });
+  }
+  var chaosTick=0;
+  setInterval(function(){
+    if(!nwMode) return;
+    chaosTick++;
+    if(chaosTick%2===0) spawnPeek();
+    if(chaosTick%3===0) spawnRain(1);
+    if(chaosTick%7===0) movePendant();
+  }, 620);
+  setInterval(function(){
+    if(nwMode && curScene==='s4') spawnDm();
+  }, 480);
+
+  /* =====================================================
+     倒计时：距离 2027-01-01 00:00:00
+     ===================================================== */
+  var target=new Date(2027,0,1,0,0,0).getTime();
+  var cdEl=document.getElementById('countdown');
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tick(){
+    var now=Date.now(), d=target-now;
+    if(d<=0){
+      cdEl.innerHTML='<span class="done">2027 已经到来 · 新年快乐 ♡</span>';
+      return;
+    }
+    var s=Math.floor(d/1000);
+    var day=Math.floor(s/86400), hr=Math.floor(s%86400/3600), mi=Math.floor(s%3600/60), se=s%60;
+    cdEl.innerHTML='<span class="lb">距 2027 还有</span>'+
+      '<span class="unit"><b>'+pad(day)+'</b><i>天</i></span>'+
+      '<span class="unit"><b>'+pad(hr)+'</b><i>时</i></span>'+
+      '<span class="unit"><b>'+pad(mi)+'</b><i>分</i></span>'+
+      '<span class="unit"><b>'+pad(se)+'</b><i>秒</i></span>';
+    setTimeout(tick, 1000-(now%1000));
+  }
+  tick();
+
+  /* 启动 */
+  window.addEventListener('resize', fit);
+  fit();
+  drawBg();
+  drawFx();
+})();
+</script>
+</body>
+</html>
